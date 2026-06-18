@@ -1,0 +1,3736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoStrict / FastGPT 私有化部署硬件选型助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --ink: #162033;
+      --muted: #64748b;
+      --line: #dbe4ee;
+      --line-strong: #bdc9d8;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --blue: #2563eb;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --green: #15803d;
+      --violet: #6d28d9;
+      --shadow: 0 20px 50px rgba(22, 32, 51, 0.11);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background:
+        linear-gradient(180deg, #eef4fa 0%, #f8fafc 320px, var(--bg) 100%);
+      color: var(--ink);
+    }
+
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 46px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.18;
+      font-weight: 850;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 920px;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 15px;
+    }
+
+    .version {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: grid;
+      gap: 10px;
+      justify-items: end;
+    }
+
+    .header-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .language-switch {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(42px, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: #e8eef6;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 24px rgba(22, 32, 51, 0.08);
+    }
+
+    .language-switch button {
+      min-height: 32px;
+      border: 0;
+      border-radius: 6px;
+      color: #334155;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .language-switch button.active {
+      background: var(--panel);
+      color: var(--teal-dark);
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
+    }
+
+    .product-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(116px, 1fr));
+      gap: 6px;
+      padding: 5px;
+      background: #e8eef6;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 24px rgba(22, 32, 51, 0.08);
+    }
+
+    .product-tabs button {
+      min-height: 38px;
+      border: 0;
+      border-radius: 6px;
+      color: #334155;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .product-tabs button.active {
+      background: var(--panel);
+      color: var(--teal-dark);
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
+    }
+
+    .hidden-view {
+      display: none !important;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .controls {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 850;
+    }
+
+    .hint {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      margin: 14px 0 18px;
+      background: #eef3f8;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .segmented button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 6px;
+      color: #334155;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .segmented button.active {
+      background: var(--panel);
+      color: var(--teal-dark);
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
+    }
+
+    .selector-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .selector-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+    }
+
+    .selector-card label {
+      display: block;
+      margin-bottom: 8px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    select,
+    .cost-input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 10px;
+      outline: none;
+      min-width: 0;
+    }
+
+    select:focus,
+    .cost-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .route-note {
+      margin-top: 14px;
+      padding: 12px;
+      border-left: 4px solid var(--teal);
+      background: #ecfdf5;
+      border-radius: 6px;
+      color: #134e4a;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .selection-impact {
+      margin: -2px 0 16px;
+      padding: 12px 14px;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--blue);
+      border-radius: var(--radius);
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .main {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .result-card {
+      overflow: hidden;
+    }
+
+    .result-head {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #ffffff 0%, #f3faf9 100%);
+    }
+
+    .tier-name {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.24;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .tag.production {
+      color: #14532d;
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .tag.poc {
+      color: #92400e;
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .tag.risk {
+      color: #991b1b;
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .tag.strategy {
+      color: #4c1d95;
+      background: #ede9fe;
+      border-color: #c4b5fd;
+    }
+
+    .result-body {
+      padding: 20px 22px 22px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      min-height: 92px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .metric .value {
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+
+    .detail-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .detail-box h3 {
+      margin: 0;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .resource-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      overflow: hidden;
+    }
+
+    .resource-card h4 {
+      margin: 0;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #eef6f5;
+      color: #134e4a;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .resource-list {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      margin: 0;
+      list-style: none;
+    }
+
+    .resource-list li {
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .resource-list li.resource-group {
+      margin: 4px 0 0;
+      padding: 7px 8px;
+      border: 1px solid #cde7e4;
+      border-radius: 6px;
+      background: #f0fdfa;
+      color: #115e59;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .resource-list b {
+      color: #0f172a;
+      font-weight: 850;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .kv:first-of-type {
+      border-top: 0;
+    }
+
+    .kv b,
+    .kv span {
+      padding: 11px 13px;
+      line-height: 1.55;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .kv b {
+      color: #475569;
+      background: #f8fafc;
+      border-right: 1px solid var(--line);
+      font-weight: 850;
+    }
+
+    .copy-block {
+      padding: 14px;
+      line-height: 1.68;
+      font-size: 14px;
+      color: #263244;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-block strong {
+      color: var(--ink);
+    }
+
+    .cost-editor {
+      display: grid;
+      gap: 9px;
+      padding: 14px;
+    }
+
+    .cost-editor label {
+      color: #475569;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .field-code {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #075985;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cost-input {
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .model-effect {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .effect-item {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+    }
+
+    .effect-item b {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 12px;
+    }
+
+    .effect-item span {
+      color: #1f2937;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .compare-wrap,
+    .risk-wrap,
+    .sources-wrap {
+      padding: 18px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      min-width: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.55;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 900;
+    }
+
+    td:first-child {
+      color: #334155;
+      font-weight: 850;
+      background: #fbfdff;
+      white-space: nowrap;
+    }
+
+    .risk-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .risk-list li {
+      padding: 12px 13px;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius);
+      background: #fff7ed;
+      color: #7c2d12;
+      line-height: 1.58;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .source-list {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .source-list a {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .source-list a:hover {
+      text-decoration: underline;
+    }
+
+    .empty-warning {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #7f1d1d;
+      line-height: 1.55;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .fastgpt-view {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .fast-controls {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+      min-width: 0;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+    }
+
+    .fast-main {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .fast-control-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .number-input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    .number-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .fixed-assumptions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .assumption-pill {
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 1px solid #cde7e4;
+      border-radius: 6px;
+      background: #f0fdfa;
+      color: #115e59;
+      font-size: 12px;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .fast-hero {
+      display: grid;
+      gap: 14px;
+    }
+
+    .fast-hero-head {
+      display: grid;
+      grid-template-columns: 1fr 210px;
+      gap: 16px;
+      align-items: start;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .fast-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-subtitle {
+      margin: 10px 0 0;
+      color: #475569;
+      line-height: 1.7;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-cost {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      text-align: right;
+    }
+
+    .fast-cost strong {
+      display: block;
+      color: #9a3412;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .fast-cost span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .fast-body {
+      display: grid;
+      gap: 14px;
+    }
+
+    .fast-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fast-tier-ladder {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .tier-ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .fast-controls .fast-tier-ladder {
+      margin-top: 16px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .fast-controls .fast-section-head {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .fast-controls .fast-section-head span {
+      text-align: left;
+    }
+
+    .fast-controls .tier-ladder-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .tier-ladder-card {
+      min-height: 178px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      color: #334155;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .fast-controls .tier-ladder-card {
+      min-height: 0;
+      padding: 11px;
+    }
+
+    .tier-ladder-card.active {
+      border-color: #0f766e;
+      background: #ecfdf5;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.13);
+    }
+
+    .tier-ladder-card b {
+      display: block;
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 1.35;
+      margin-bottom: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .tier-ladder-card span {
+      display: block;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-purchase-section,
+    .fast-note-section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .fast-section-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .fast-section-head h3 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .fast-section-head span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-purchase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .purchase-card {
+      min-height: 230px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      overflow: hidden;
+    }
+
+    .purchase-card.required {
+      border-color: #a7f3d0;
+      background: #f7fffb;
+    }
+
+    .purchase-card.conditional {
+      border-color: #bfdbfe;
+      background: #f8fbff;
+    }
+
+    .purchase-card.warning {
+      border-color: #fdba74;
+      background: #fffaf2;
+    }
+
+    .purchase-card.blocked {
+      border-color: #fca5a5;
+      background: #fff7f7;
+    }
+
+    .purchase-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .purchase-head h4 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .purchase-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #ecfeff;
+      color: #0e7490;
+      font-size: 12px;
+      font-weight: 900;
+      max-width: 144px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .purchase-card.required .purchase-badge {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    .purchase-card.warning .purchase-badge,
+    .purchase-card.blocked .purchase-badge {
+      color: #9a3412;
+      background: #ffedd5;
+    }
+
+    .purchase-spec {
+      padding: 13px 14px 0;
+      color: #0f172a;
+      font-size: 20px;
+      line-height: 1.28;
+      font-weight: 920;
+      overflow-wrap: anywhere;
+    }
+
+    .purchase-spec.compact {
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .purchase-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 14px 0;
+    }
+
+    .purchase-metric {
+      min-height: 54px;
+      padding: 8px 10px;
+      border: 1px solid #dbeafe;
+      border-radius: 7px;
+      background: #f8fbff;
+    }
+
+    .purchase-metric b {
+      display: block;
+      margin-bottom: 3px;
+      color: #1e40af;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .purchase-metric span {
+      display: block;
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+
+    .purchase-items {
+      margin: 0;
+      padding: 12px 16px 12px 30px;
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.56;
+      overflow-wrap: anywhere;
+    }
+
+    .purchase-items li + li {
+      margin-top: 5px;
+    }
+
+    .purchase-items li.resource-group {
+      margin: 9px 0 3px -14px;
+      padding: 7px 8px;
+      border: 1px solid #cde7e4;
+      border-radius: 6px;
+      background: #f0fdfa;
+      color: #115e59;
+      font-size: 12px;
+      font-weight: 900;
+      list-style: none;
+    }
+
+    .purchase-note {
+      margin: 0;
+      padding: 11px 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(241, 245, 249, 0.7);
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-layer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fast-component-card,
+    .fast-check-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      overflow: hidden;
+    }
+
+    .fast-layer-card h3,
+    .fast-component-card h3,
+    .fast-check-card h3 {
+      margin: 0;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #f1f5f9;
+      color: #263244;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .fast-layer-card p {
+      margin: 0;
+      padding: 13px 14px;
+      color: #334155;
+      line-height: 1.62;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-layer-card[data-layer="platform"] h3 {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .fast-layer-card[data-layer="small"] h3 {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .fast-layer-card[data-layer="large"] h3 {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    .fast-components {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .fast-component-card h4 {
+      margin: 0;
+      padding: 11px 13px 0;
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .fast-component-card p {
+      margin: 8px 0 0;
+      padding: 0 13px 13px;
+      color: #334155;
+      line-height: 1.58;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-resource-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .fast-check-list {
+      margin: 0;
+      padding: 13px 16px 15px 30px;
+      color: #334155;
+      line-height: 1.62;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-check-list li + li {
+      margin-top: 7px;
+    }
+
+    .fast-boundary {
+      padding: 14px 16px;
+      border-left: 5px solid #c2410c;
+      background: #fff7ed;
+      color: #7c2d12;
+      line-height: 1.66;
+      font-size: 14px;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+
+    .fast-note-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .shell,
+      .fastgpt-view {
+        grid-template-columns: 1fr;
+      }
+
+      .controls,
+      .fast-controls {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 20px, 1440px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .result-head,
+      .fast-hero-head,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions {
+        justify-items: stretch;
+      }
+
+      .header-tools {
+        justify-content: stretch;
+      }
+
+      .language-switch {
+        width: 100%;
+      }
+
+      .product-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .version,
+      .fast-cost {
+        text-align: left;
+      }
+
+      .fast-cost {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .tier-name {
+        font-size: 20px;
+      }
+
+      .summary-grid,
+      .fast-metrics,
+      .fast-purchase-grid,
+      .fast-layer-grid,
+      .fast-resource-grid,
+      .fast-note-grid,
+      .model-effect,
+      .risk-list,
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kv {
+        grid-template-columns: 1fr;
+      }
+
+      .kv b {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Private AI Infra Sizing Advisor</p>
+        <h1>CoStrict / FastGPT 私有化部署硬件选型助手</h1>
+        <p class="subtitle">两个产品共用顶部入口，但选型逻辑分开：CoStrict 按编码模型和研发/业务规模估算，FastGPT 按活跃 Agent 数量和大模型 RPM 映射硬件档位。</p>
+      </div>
+      <div class="header-actions">
+        <div class="header-tools">
+          <div class="language-switch" role="group" aria-label="语言切换">
+            <button type="button" class="active" data-language="zh" data-no-translate aria-pressed="true">ZH</button>
+            <button type="button" data-language="en" data-no-translate aria-pressed="false">EN</button>
+          </div>
+        </div>
+        <nav class="product-tabs" aria-label="产品切换">
+          <button type="button" class="active" data-product-tab="CoStrict">CoStrict</button>
+          <button type="button" data-product-tab="FastGPT">FastGPT</button>
+        </nav>
+        <div class="version">版本口径：2026-06-02<br>美元成本仅作参考估算</div>
+      </div>
+    </header>
+
+    <div class="shell" id="costrictView">
+      <aside class="panel controls">
+        <h2 class="section-title">CoStrict 选型入口</h2>
+        <p class="hint">选择编码模型和研发/业务规模后，页面按标准生产容量给出推荐配置。</p>
+
+        <div class="selector-grid">
+          <div class="selector-card">
+            <label for="modelSelect">模型选择</label>
+            <select id="modelSelect"></select>
+          </div>
+          <div class="selector-card">
+            <label for="scaleSelect">研发和业务规模</label>
+            <select id="scaleSelect"></select>
+          </div>
+        </div>
+
+        <div class="route-note" id="routeNote"></div>
+      </aside>
+
+      <section class="main">
+        <article class="panel result-card">
+          <div class="result-head">
+            <div>
+              <h2 class="tier-name" id="tierName"></h2>
+              <div class="tags" id="statusTags"></div>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <div class="summary-grid">
+              <div class="metric">
+                <div class="label">GPU</div>
+                <div class="value" id="gpuSummary"></div>
+              </div>
+              <div class="metric">
+                <div class="label">总显存</div>
+                <div class="value" id="vramSummary"></div>
+              </div>
+              <div class="metric">
+                <div class="label">适合规模</div>
+                <div class="value" id="scaleSummary"></div>
+              </div>
+              <div class="metric">
+                <div class="label">生产交付判断</div>
+                <div class="value" id="readinessSummary"></div>
+              </div>
+              <div class="metric">
+                <div class="label">上下文容量口径</div>
+                <div class="value" id="contextSummary"></div>
+              </div>
+            </div>
+
+            <div class="selection-impact" id="selectionImpact"></div>
+
+            <div class="detail-grid">
+              <div class="detail-box">
+                <h3>推荐硬件配置</h3>
+                <div class="resource-grid">
+                  <div class="resource-card">
+                    <h4 id="platformServerTitle"></h4>
+                    <ul class="resource-list" id="platformServerList"></ul>
+                  </div>
+                  <div class="resource-card">
+                    <h4 id="modelServerTitle"></h4>
+                    <ul class="resource-list" id="modelServerList"></ul>
+                  </div>
+                </div>
+                <div class="kv"><b>部署形态</b><span id="deployment"></span></div>
+              </div>
+
+              <div class="detail-box">
+                <h3>成本估算</h3>
+                <div class="cost-editor">
+                  <label for="costInput">参考预算区间</label>
+                  <textarea id="costInput" class="cost-input"></textarea>
+                  <span class="hint">预算以美元区间表达，仅用于方案估算；最终以供应商报价、交付区域、质保、供电散热和上架条件为准。</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-grid" style="margin-top: 14px;">
+              <div class="detail-box">
+                <h3>推荐原因与预期效果</h3>
+                <div class="copy-block">
+                  <strong>推荐原因：</strong><span id="reason"></span><br>
+                  <strong>预期使用效果：</strong><span id="expectedEffect"></span>
+                </div>
+              </div>
+              <div class="detail-box">
+                <h3>风险提示</h3>
+                <div class="copy-block" id="riskNotice"></div>
+              </div>
+            </div>
+
+            <div id="deliveryWarning"></div>
+
+            <div class="model-effect" id="modelEffect"></div>
+          </div>
+        </article>
+
+        <article class="panel compare-wrap">
+          <h2 class="section-title">模型效果对比表</h2>
+          <p class="hint">以下对比主要面向 CoStrict 编码场景；FastGPT 场景可参考成本、上下文与硬件门槛口径。</p>
+          <div class="table-scroll" style="margin-top: 14px;">
+            <table id="compareTable"></table>
+          </div>
+        </article>
+
+        <article class="panel risk-wrap">
+          <h2 class="section-title">关键风险边界</h2>
+          <ul class="risk-list">
+            <li>本页面按 200K context 能力起步设计，容量估算按平均 60K tokens / 活跃请求测算；若默认开放 200K 长上下文，需要上调 GPU 或节点数并压测确认。</li>
+            <li>CoStrict 生产选型不提供低配/压缩档；POC 或技术验证需另行专项评估，不与本页生产交付方案混用。</li>
+            <li>实际并发能力取决于上下文长度、输出长度、推理框架、KV Cache、并发队列、检索命中率、模型精度和量化方式。</li>
+            <li>生产长上下文和复杂 Agent 优先按 H200 / B200 / B300 或 HGX / NVLink / NVSwitch 整机规划。</li>
+            <li>硬件成本使用美元区间作为参考估算，最终以供应商报价、交付区域、质保、供电散热和上架条件为准。</li>
+            <li>集团级或多节点方案应按平台工程交付，需要包含模型网关、队列、配额、审计、监控、日志、缓存、备份和容量治理。</li>
+          </ul>
+        </article>
+
+        <article class="panel sources-wrap">
+          <h2 class="section-title">公开规格校验口径</h2>
+          <p class="hint">推荐规则结合标准选型口径、公开 GPU 规格和私有化部署工程经验整理。以下链接仅用于核对 GPU 显存与整机形态，不代表报价。</p>
+          <ul class="source-list" id="sourceList"></ul>
+        </article>
+      </section>
+    </div>
+
+    <div class="fastgpt-view hidden-view" id="fastgptView">
+      <aside class="panel fast-controls">
+        <h2 class="section-title">FastGPT 选型入口</h2>
+        <p class="hint">输入需要支撑的活跃 Agent 数量。默认每个 Agent 每分钟 2-5 次请求，每次请求触发 3-5 次大模型调用，容量估算简化为 10-20 LLM RPM / Agent。</p>
+
+        <div class="fast-control-grid">
+          <div class="selector-card">
+            <label for="fastAgentInput">活跃 Agent 数量</label>
+            <input id="fastAgentInput" class="number-input" type="number" min="1" step="1" value="5">
+            <p class="hint">起步按 5 个活跃 Agent 估算；Agent 数量翻倍，总 RPM 与大模型 GPU 容量同步翻倍。</p>
+          </div>
+        </div>
+
+        <div class="fixed-assumptions" aria-label="默认选型口径">
+          <span class="assumption-pill">默认本地部署</span>
+          <span class="assumption-pill">10-20 LLM RPM / Agent</span>
+          <span class="assumption-pill">Qwen3-Next 80B 起步</span>
+          <span class="assumption-pill">NVIDIA GPU</span>
+          <span class="assumption-pill">Embedding + rerank + OCR</span>
+          <span class="assumption-pill">GPU 随 Agent 翻倍扩容</span>
+        </div>
+
+        <section class="fast-tier-ladder">
+          <div class="fast-section-head" style="padding: 0; border-bottom: 0; background: transparent;">
+            <h3>Agent 档位总览</h3>
+            <span>点击任意档位可回填活跃 Agent 数</span>
+          </div>
+          <div class="tier-ladder-grid" id="fastTierLadder"></div>
+        </section>
+
+        <div class="route-note" id="fastRouteNote"></div>
+      </aside>
+
+      <section class="fast-main">
+        <article class="fast-hero">
+          <div class="fast-hero-head">
+            <div>
+              <h2 class="fast-title" id="fastTitle"></h2>
+              <p class="fast-subtitle" id="fastSubtitle"></p>
+              <div class="tags" id="fastTags"></div>
+            </div>
+            <div class="fast-cost">
+              <strong id="fastCostLevel"></strong>
+              <span id="fastCostCaption"></span>
+            </div>
+          </div>
+
+          <div class="fast-body">
+            <div class="fast-metrics">
+              <div class="metric">
+                <div class="label">活跃 Agent</div>
+                <div class="value" id="fastPlatformMetric"></div>
+              </div>
+              <div class="metric">
+                <div class="label">估算 LLM RPM</div>
+                <div class="value" id="fastSmallMetric"></div>
+              </div>
+              <div class="metric">
+                <div class="label">推理节点规格</div>
+                <div class="value" id="fastLlmMetric"></div>
+              </div>
+              <div class="metric">
+                <div class="label">同规格显卡</div>
+                <div class="value" id="fastReadinessMetric"></div>
+              </div>
+            </div>
+
+            <section class="fast-purchase-section">
+              <div class="fast-section-head">
+                <h3>资源配置</h3>
+                <span id="fastPurchaseHint"></span>
+              </div>
+              <div class="fast-purchase-grid" id="fastPurchaseGrid"></div>
+            </section>
+
+            <section class="fast-note-section">
+              <div class="fast-section-head">
+                <h3>默认口径与交付边界</h3>
+                <span>固定按本地 80B 大模型 + 三类小模型方案</span>
+              </div>
+              <div class="fast-layer-grid" id="fastLayerGrid" style="padding: 14px;"></div>
+              <div class="fast-note-grid">
+                <article class="fast-check-card">
+                  <h3>标准组件</h3>
+                  <div class="fast-components" id="fastComponents"></div>
+                </article>
+                <article class="fast-check-card">
+                  <h3>上线前校验项</h3>
+                  <ul class="fast-check-list" id="fastChecklist"></ul>
+                </article>
+              </div>
+              <article class="fast-check-card" style="margin: 0 14px 14px;">
+                <h3>详细资源拆分</h3>
+                <ul class="resource-list" id="fastResourceList"></ul>
+              </article>
+              <div class="fast-boundary" id="fastBoundary"></div>
+            </section>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 成本区间集中维护：使用美元区间和等级，不写成精确报价。
+    const costBands = {
+      friendly: {
+        label: "预算友好",
+        range: "$40k - $120k USD，需按供应商报价确认",
+        rank: 0
+      },
+      medium: {
+        label: "中等成本",
+        range: "$120k - $260k USD，需按供应商报价确认",
+        rank: 1
+      },
+      midHigh: {
+        label: "中高成本",
+        range: "$260k - $600k USD，需按供应商报价确认",
+        rank: 2
+      },
+      high: {
+        label: "高成本",
+        range: "$600k - $1.5M USD，需按供应商报价确认",
+        rank: 3
+      },
+      strategic: {
+        label: "战略级投入",
+        range: "$1.5M+ USD，需按机房、集群、供货和服务等级专项确认",
+        rank: 4
+      }
+    };
+
+    const productProfiles = {
+      CoStrict: {
+        routeNote: "CoStrict 推荐分离部署：CoStrict Server VM 固定按 16C / 32G / 512GB 独立计算，大模型推理部署在 GPU 节点，GPU 节点需包含 X86 服务器底座、CUDA / 驱动、模型缓存、推理框架、网关、队列与监控。",
+        platformServerTitle: "CoStrict Server VM（业务服务，独立准备）",
+        platformServer: {
+          cpu: "16C CPU",
+          memory: "32GB RAM",
+          storage: "512GB SSD",
+          role: "部署 CoStrict Web / API、管理服务、任务编排、配置、审计、日志、数据库 / 缓存等平台服务；不承载大模型推理。"
+        },
+        modelServerTitle: "LLM Service GPU 推理节点（大模型服务，独立准备）"
+      }
+    };
+
+    const models = ["DeepSeek V4 Flash", "GLM-5.1"];
+
+    const modelLabels = {
+      "DeepSeek V4 Flash": "DeepSeek V4 Flash（生产起步模型，兼顾编码质量与成本）",
+      "GLM-5.1": "GLM-5.1（质量优先模型，适合复杂推理场景）"
+    };
+
+    const scaleOptions = [
+      { value: "lt20", label: "20 人以内研发/业务团队" },
+      { value: "20_50", label: "20-50 人研发/业务团队" },
+      { value: "50_100", label: "50-100 人研发/业务中心" },
+      { value: "100_300", label: "100-300 人企业研发/业务平台" },
+      { value: "gt300", label: "300 人以上集团级 AI Infra" }
+    ];
+
+    const modelEffects = {
+      "DeepSeek V4 Flash": {
+        positioning: "强编码能力和长上下文路线，生产方案从 H200 级容量起步。",
+        codeUnderstanding: "高。适合复杂代码理解、跨文件依赖和较高质量代码问答。",
+        codeGeneration: "高。适合复杂修改、重构、问题定位和多步骤代码生成。",
+        agenticCoding: "高。适合 Agentic Coding，但需要 H200 / B200 / B300 级容量兜底。",
+        longContext: "强。本页面按 200K context 起步设计，平均按 60K tokens / 活跃请求估算；384K / 1M context 只作为专项能力。",
+        concurrency: "中等。高质量和 200K 长上下文会显著消耗 KV Cache，需要队列、限流和模型副本治理。",
+        costSensitivity: "中高。硬件门槛高，需按生产并发和长上下文容量规划。",
+        recommendedUse: "重视编码质量、复杂代码理解、长上下文和 Agentic Coding 的生产场景。",
+        riskBoundary: "生产建议从 H200 级方案起步；POC 或技术验证需单独评估，不纳入本页生产方案。"
+      },
+      "GLM-5.1": {
+        positioning: "质量优先路线，适合重视模型能力、复杂推理和综合代码理解能力的场景。",
+        codeUnderstanding: "很高。适合复杂业务代码、跨模块理解和高质量问答。",
+        codeGeneration: "很高。适合复杂重构、推理型代码修改和高价值任务。",
+        agenticCoding: "很高。适合重度 Agent 和多步骤任务，但必须配置充足 GPU 与调度治理。",
+        longContext: "强。应以 H200 / B200 / B300 / GB 系列容量设计为前提，按 200K 起步、平均 60K 测算。",
+        concurrency: "中等。质量优先通常意味着更高单请求成本和相同投入内更低并发。",
+        costSensitivity: "高。不建议用入门 GPU 档位承载生产方案。",
+        recommendedUse: "投入充足、强调模型质量、复杂推理和关键代码任务的场景。",
+        riskBoundary: "小团队生产起点建议 8×H200；低配/压缩档不作为本页生产方案。"
+      }
+    };
+
+    const compareRows = [
+      ["成本", "中高，硬件门槛明显高于性价比路线。", "高，质量优先场景需接受更高投入。"],
+      ["编码能力", "复杂代码理解、修改和定位能力更强。", "综合代码理解和复杂推理能力最强。"],
+      ["长上下文能力", "按 200K 起步、平均 60K 测算；更高上下文专项验证。", "按 200K 起步、平均 60K 测算；必须以高显存和调度治理为前提。"],
+      ["Agentic Coding 能力", "适合重度 Agent，建议 H200 起步。", "适合高质量重度 Agent，生产起点建议 8×H200。"],
+      ["硬件门槛", "生产 20 人建议 4×H200 起步；专项 POC 另行评估。", "生产建议 8×H200 起步；低配不作为正式交付方案。"],
+      ["适用场景", "重视编码质量、长上下文和 Agent 的研发团队。", "投入充足、质量优先、复杂推理和关键研发平台。"]
+    ];
+
+    // CoStrict 推荐规则。生产推荐从 H200 级容量起步。
+    const recommendationRules = {
+      "DeepSeek V4 Flash": {
+        tiers: [
+          {
+            id: "D1",
+            tierName: "D1：DeepSeek 20人生产起步档",
+            hardware: "4×H200 141GB GPU 服务器，合计约 564GB VRAM。",
+            gpu: "4×H200 141GB",
+            totalVram: "约 564GB",
+            cpu: "CoStrict VM 16C；GPU 节点建议 64C X86 CPU。",
+            memory: "CoStrict VM 32GB；GPU 节点建议 256GB-512GB。",
+            storage: "CoStrict VM 512GB SSD；GPU 节点 2TB-4TB NVMe。",
+            network: "10GbE-25GbE；优先选择 H200 NVL / NVLink 形态。",
+            deployment: "分离部署，vLLM / SGLang、模型网关、队列、限流、上下文缓存和审计均部署在 GPU 节点或配套服务上。",
+            costLevel: costBands.midHigh.label,
+            estimatedCostRange: "$260k - $600k USD，需按供应商报价确认",
+            suitableScale: "20 人以内研发/业务团队生产起步；标准代码问答、复杂任务试运行。",
+            expectedEffect: "真实生产体验可起步，适合复杂代码理解和 Agentic Coding 入门；按 200K context 起步、平均 60K tokens 测算。",
+            recommendationReason: "DeepSeek V4 Flash 对编码质量和上下文能力要求更高，20 人生产不建议低于 4×H200。",
+            riskNotice: "200K 请求应按用户、任务类型和峰值限额开放；384K / 1M context 只作为专项能力验证。",
+            productionReadiness: "推荐生产"
+          },
+          {
+            id: "D2",
+            tierName: "D2：DeepSeek 20-50人标准生产档",
+            hardware: "8×H200 141GB HGX / DGX GPU 服务器，合计约 1.13TB VRAM。",
+            gpu: "8×H200 141GB",
+            totalVram: "约 1.13TB",
+            cpu: "CoStrict VM 16C；GPU 节点建议 64C-96C X86 CPU。",
+            memory: "CoStrict VM 32GB；GPU 节点建议 512GB。",
+            storage: "CoStrict VM 512GB SSD；GPU 节点 4TB NVMe 起步。",
+            network: "25GbE 起步；GPU 服务器优先 HGX / NVSwitch / NVLink。",
+            deployment: "分离部署，生产必须纳入模型网关、队列、优先级、配额、缓存、监控和审计。",
+            costLevel: costBands.high.label,
+            estimatedCostRange: "$600k - $1.2M USD，需按供应商报价确认",
+            suitableScale: "20-50 人研发/业务团队；标准生产场景。",
+            expectedEffect: "复杂代码理解、代码修改和 Agentic Coding 体验更稳；适合 200K context 能力起步，并按平均 60K tokens 进行容量测算。",
+            recommendationReason: "20-50 人团队若要体现 DeepSeek V4 Flash 的质量和长上下文优势，8×H200 更接近正式生产容量。",
+            riskNotice: "高峰重 Agent 仍需排队；不可把 384K / 1M context 当作默认交互体验。",
+            productionReadiness: "推荐生产"
+          },
+          {
+            id: "D3",
+            tierName: "D3：DeepSeek 50-100人研发中心档",
+            hardware: "2 组 8×H200，或 8×B200 / 8×B300 GPU 服务器；按模型副本、上下文和并发拆分容量。",
+            gpu: "16×H200，或 8×B200 / B300",
+            totalVram: "16×H200 约 2.26TB；8×B200 约 1.44TB；8×B300 约 2.3TB",
+            cpu: "CoStrict VM 16C；每个 GPU 节点建议 64C-96C X86 CPU。",
+            memory: "CoStrict VM 32GB；每个 GPU 节点 512GB-1TB。",
+            storage: "CoStrict VM 512GB SSD；每节点 4TB-8TB NVMe，并规划共享存储和日志归档。",
+            network: "25GbE-100GbE；多节点建议 RDMA / IB 能力和统一调度。",
+            deployment: "多节点分离部署，模型网关按团队、项目、优先级和上下文长度调度。",
+            costLevel: costBands.strategic.label,
+            estimatedCostRange: "$1.2M - $2.5M USD，需专项确认",
+            suitableScale: "50-100 人研发中心；复杂 Agent、长上下文和多团队并发。",
+            expectedEffect: "可支撑多团队复杂代码理解和重度 Agent，适合把 DeepSeek 作为核心编码模型路线。",
+            recommendationReason: "50 人以上重度使用时，单节点 H200 容量容易被长上下文和 KV Cache 快速吃满，需要双节点或 Blackwell 级方案。",
+            riskNotice: "需要专项压测，特别是 200K 上下文、长输出、并发队列、模型量化和检索命中率。",
+            productionReadiness: "战略级方案"
+          },
+          {
+            id: "D4",
+            tierName: "D4：DeepSeek 100人以上企业平台档",
+            hardware: "多节点 H200 / B200 / B300，或 GB200 / GB300 级机架方案，需专项容量设计。",
+            gpu: "多节点 H200 / B200 / B300 / GB200 / GB300",
+            totalVram: "数 TB 到 20TB+，按模型副本、上下文和峰值并发设计",
+            cpu: "业务服务高可用部署；GPU 集群按整机或整柜方案配置 CPU。",
+            memory: "业务服务和模型服务分层；GPU 节点 512GB-1TB+，机架级按厂商配置。",
+            storage: "本地 NVMe + 共享存储 + 日志归档 + 模型缓存分层。",
+            network: "100GbE / RDMA / IB，配合集群调度、监控和审计。",
+            deployment: "企业 AI Infra：多租户模型网关、队列、配额、审计、监控、容量治理和容灾。",
+            costLevel: costBands.strategic.label,
+            estimatedCostRange: costBands.strategic.range,
+            suitableScale: "100 人以上企业研发平台或集团级 AI Infra。",
+            expectedEffect: "可作为企业级复杂代码理解、Agentic Coding 和长上下文平台，但必须以专项压测确认 SLA。",
+            recommendationReason: "DeepSeek V4 Flash 的价值在复杂编码和长上下文，100 人以上需要按平台级 GPU 集群而非单机推荐。",
+            riskNotice: "预算、机房、网络、调度、运维和安全治理均是交付范围；不可只给服务器清单。",
+            productionReadiness: "战略级方案"
+          }
+        ]
+      },
+      "GLM-5.1": {
+        tiers: [
+          {
+            id: "G1",
+            tierName: "G1：GLM 小团队生产起步档",
+            hardware: "8×H200 141GB HGX / DGX GPU 服务器，合计约 1.13TB VRAM。",
+            gpu: "8×H200 141GB",
+            totalVram: "约 1.13TB",
+            cpu: "CoStrict VM 16C；GPU 节点建议 64C-96C X86 CPU。",
+            memory: "CoStrict VM 32GB；GPU 节点建议 512GB。",
+            storage: "CoStrict VM 512GB SSD；GPU 节点 4TB NVMe 起步。",
+            network: "25GbE 起步；优先 HGX / NVSwitch / NVLink。",
+            deployment: "分离部署，生产必须纳入模型网关、队列、上下文缓存、审计、监控和容量看板。",
+            costLevel: costBands.high.label,
+            estimatedCostRange: "$600k - $1.2M USD，需按供应商报价确认",
+            suitableScale: "50 人以内质量优先研发/业务团队；GLM 生产起点。",
+            expectedEffect: "复杂代码理解、推理型修改和高质量 Agent 可进入生产；按 200K context 起步、平均 60K tokens 测算，并发仍需按上下文长度限制。",
+            recommendationReason: "GLM-5.1 不建议用入门 GPU 档位做生产，小团队生产起点建议 8×H200。",
+            riskNotice: "成本明显高于入门模型路线；高峰重 Agent 需要队列、限流和任务优先级。",
+            productionReadiness: "推荐生产"
+          },
+          {
+            id: "G2",
+            tierName: "G2：GLM 50人以上重度 Agent 档",
+            hardware: "2 组 8×H200，或 8×B200 / 8×B300；投入充足时优先 B300。",
+            gpu: "16×H200，或 8×B200 / B300",
+            totalVram: "16×H200 约 2.26TB；8×B200 约 1.44TB；8×B300 约 2.3TB",
+            cpu: "CoStrict VM 16C；每个 GPU 节点建议 64C-96C X86 CPU。",
+            memory: "CoStrict VM 32GB；每节点 512GB-1TB。",
+            storage: "CoStrict VM 512GB SSD；每节点 4TB-8TB NVMe。",
+            network: "25GbE-100GbE；多节点建议 RDMA / IB。",
+            deployment: "多节点分离部署，按团队隔离模型副本和 KV 容量，配置模型网关、配额、审计、缓存和监控。",
+            costLevel: costBands.strategic.label,
+            estimatedCostRange: "$1.2M - $2.5M USD，需专项确认",
+            suitableScale: "50-100 人研发中心；重度 Agent、复杂推理、关键项目代码理解。",
+            expectedEffect: "可支撑高质量复杂代码问答、重构和多步 Agent；适合把模型能力作为核心卖点。",
+            recommendationReason: "50 人以上或重度 Agent 场景需要多节点 H200 / B200 / B300，不能用低配承诺 200K 生产体验。",
+            riskNotice: "需要压测 GLM 的真实吞吐、KV Cache 占用、量化质量和 200K 上下文策略。",
+            productionReadiness: "战略级方案"
+          },
+          {
+            id: "G3",
+            tierName: "G3：GLM 100-300人企业研发平台档",
+            hardware: "多节点 H200 / B200 / B300 集群；关键团队可独立模型副本，后台分析任务独立队列。",
+            gpu: "多节点 H200 / B200 / B300",
+            totalVram: "2TB-8TB+，按团队、模型副本和 Agent 峰值设计",
+            cpu: "业务服务高可用；每个 GPU 节点 64C-128C CPU 或按整机配置。",
+            memory: "业务服务按平台高可用；GPU 节点 512GB-1TB+。",
+            storage: "本地 NVMe + 共享存储 + 模型缓存 + 审计日志归档。",
+            network: "100GbE / RDMA / IB 规划，支持多节点调度和容量治理。",
+            deployment: "企业平台分离部署，多租户网关、队列、优先级、配额、监控、审计、缓存和容灾必配。",
+            costLevel: costBands.strategic.label,
+            estimatedCostRange: "$2M+ USD，需专项设计和供应商报价确认",
+            suitableScale: "100-300 人企业研发平台；多团队质量优先场景。",
+            expectedEffect: "适合高质量 Agentic Coding、复杂推理和跨项目代码理解；可做团队隔离和后台批处理。",
+            recommendationReason: "GLM-5.1 在企业级场景应按质量优先平台规划，GPU 集群和治理能力同等重要。",
+            riskNotice: "需确认预算、机房、调度、监控、安全、审计和运维能力。",
+            productionReadiness: "战略级方案"
+          },
+          {
+            id: "G4",
+            tierName: "G4：GLM 集团级 AI Infra 档",
+            hardware: "GB200 / GB300 或同等级 AI Infra 方案，多机架或多集群部署。",
+            gpu: "GB200 / GB300 / 多节点 B300",
+            totalVram: "20TB+ GPU Memory 或按多机架容量设计",
+            cpu: "按整柜或集群架构设计，业务服务、调度服务和模型服务分层部署。",
+            memory: "按厂商整柜配置和业务高可用要求设计。",
+            storage: "共享存储、模型缓存、日志归档、备份、数据治理和区域容灾专项规划。",
+            network: "RDMA / IB / 100GbE+ 集群网络，配合统一调度和多租户治理。",
+            deployment: "集团级 AI Coding Factory，需覆盖计量、配额、审计、监控、容灾、安全和跨区域容量治理。",
+            costLevel: costBands.strategic.label,
+            estimatedCostRange: "$3M+ USD，需按机架级方案专项确认",
+            suitableScale: "300 人以上集团级 AI Infra 或商业化 AI Coding 服务。",
+            expectedEffect: "支撑集团级高质量代码理解、复杂 Agent、后台批量分析和多团队共享平台。",
+            recommendationReason: "GLM-5.1 集团级平台应直接进入 GB200 / GB300 或同等级 AI Infra 方案。",
+            riskNotice: "预算、液冷、供货、合规、安全、运维和模型评测都需专项推进。",
+            productionReadiness: "战略级方案"
+          }
+        ]
+      }
+    };
+
+    const fastGptState = {
+      activeAgents: 5
+    };
+
+    const fastGptServerSizing = {
+      low: {
+        zh: "低配（入门级）Server：单节点，适用约10w向量 / 2k文档 / 1 QPS；总计 12C CPU / 24GB内存 / 300GB存储。包含 FastGPT、Milvus、MongoDB、PostgreSQL、Redis、MinIO 和系统基础资源。",
+        en: "Entry Server: single node, for approx. 100k vectors / 2k documents / 1 QPS; total 12C CPU / 24GB memory / 300GB storage. Includes FastGPT, Milvus, MongoDB, PostgreSQL, Redis, MinIO, and system overhead."
+      },
+      mid: {
+        zh: "中配（标准级）Server：三节点，适用约100w向量 / 2w文档 / 5 QPS；总计 120C CPU / 288GB内存 / 880GB存储，每节点建议 40C CPU / 100GB内存 / 300GB存储。",
+        en: "Standard Server: 3 nodes, for approx. 1M vectors / 20k documents / 5 QPS; total 120C CPU / 288GB memory / 880GB storage, with 40C CPU / 100GB memory / 300GB storage recommended per node."
+      },
+      high: {
+        zh: "高配（生产级）Server：三节点，适用约1000w向量 / 20w文档 / 20 QPS；总计 246C CPU / 498GB内存 / 1,430GB存储，每节点建议 82C CPU / 166GB内存 / 477GB存储。",
+        en: "Production Server: 3 nodes, for approx. 10M vectors / 200k documents / 20 QPS; total 246C CPU / 498GB memory / 1,430GB storage, with 82C CPU / 166GB memory / 477GB storage recommended per node."
+      },
+      highScale: {
+        zh: "高配（生产级）Server 为起点：先按三节点 246C CPU / 498GB内存 / 1,430GB存储规划；超过 20 QPS、1000w向量或20w文档时，按高配三节点单元横向扩展并专项压测。",
+        en: "Production Server baseline: start with the 3-node 246C CPU / 498GB memory / 1,430GB storage plan. Beyond 20 QPS, 10M vectors, or 200k documents, scale out by additional high-tier 3-node server sets and validate with load testing."
+      }
+    };
+
+    const fastGptDefaultAssumptions = {
+      routeNote: "FastGPT 默认按两类节点规划：①Server 节点按研发提供的低配/中配/高配 x86 资源动态选择，承载 FastGPT、Milvus、MongoDB、PostgreSQL、Redis、MinIO 等平台与数据层服务；②推理节点运行 vLLM/SGLang、模型网关、Qwen3-Next-80B-A3B-Instruct-FP8 以及 Embedding、rerank、OCR 三类小模型。推理节点内所有 GPU 使用同一型号，容量估算按每个活跃 Agent 约 10-20 LLM RPM 简化计算。",
+      fixedTags: ["两类节点", "Server 节点", "推理节点", "Qwen3-Next 80B", "10-20 RPM / Agent", "Embedding + rerank + OCR", "同规格 NVIDIA GPU"],
+      platformVm: "Server 节点按所选档位动态匹配研发 x86 资源口径，覆盖 FastGPT、Milvus、MongoDB、PostgreSQL、Redis、MinIO 和系统基础资源。",
+      smallModels: "三类小模型默认与 FastGPT 一起规划：Embedding、rerank、OCR/文档解析。起步按约16核CPU、44GB内存、约24GB显存预留，统一跑在推理节点内。",
+      perAgentRpmLow: 10,
+      perAgentRpmHigh: 20
+    };
+
+    const fastGptTiers = [
+      {
+        id: "AG0",
+        tierName: "AG0 起步 Agent 档",
+        agentCeil: 5,
+        preset: { activeAgents: 5 },
+        capacityUnits: 1,
+        agentRange: "1-5 个活跃 Agent",
+        rpmRange: "10-100 LLM RPM",
+        scenario: "部门级知识库 + Agent 起步生产；适合先支撑少量高价值 Agent 应用。",
+        budget: "$25k-$60k",
+        platformVm: fastGptServerSizing.low.zh,
+        inferenceNode: "1台推理节点：4×RTX PRO 6000 96GB",
+        x86: "推理节点X86底座：建议≥32核CPU / 256GB内存 / ≥2TB NVMe/SSD；部署OS、NVIDIA驱动、CUDA、vLLM/SGLang、模型缓存、网关、队列、日志与监控。",
+        gpu: "4×RTX PRO 6000 96GB。",
+        vram: "约384GB VRAM。",
+        llm: "1套 Qwen3-Next-80B-A3B-Instruct-FP8（LLM约120GB显存）。",
+        serving: "单套80B推理服务 + 三类小模型同节点部署；建议配置模型网关、限流、队列和上下文长度控制。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型同在推理节点部署；约16C CPU / 44GB内存 / 24GB显存。",
+        experience: "可支撑起步 Agent 问答和知识库流程；4张RTX PRO可容纳80B主模型和三类小模型，并保留基础KV与队列余量。",
+        risk: "单套80B副本的高峰余量有限；若多个 Agent 同时高频运行，应升到下一档。",
+        expansion: "Agent 数量翻倍时，在同一推理节点规格内增加同型号GPU，或升级到下一档同规格8卡推理节点。"
+      },
+      {
+        id: "AG1",
+        tierName: "AG1 小规模 Agent 生产档",
+        agentCeil: 10,
+        preset: { activeAgents: 10 },
+        capacityUnits: 2,
+        agentRange: "6-10 个活跃 Agent",
+        rpmRange: "60-200 LLM RPM",
+        scenario: "多个部门应用或一组核心 Agent 进入稳定生产。",
+        budget: "$60k-$120k",
+        platformVm: fastGptServerSizing.mid.zh,
+        inferenceNode: "1台推理节点：8×RTX PRO 6000 96GB",
+        x86: "推理节点X86底座：建议≥48-64核CPU / 512GB内存 / ≥4TB NVMe/SSD；用于两套80B容量或更高批处理吞吐。",
+        gpu: "8×RTX PRO 6000 96GB。",
+        vram: "约768GB VRAM。",
+        llm: "约2套80B推理容量；Qwen3-Next-80B-A3B-Instruct-FP8 为主。",
+        serving: "模型网关按 Agent 应用限流；建议将在线请求和批量任务分队列。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型同在推理节点部署，并通过资源配额避免影响80B在线推理。",
+        experience: "适合小规模生产和多 Agent 并行；常规峰值可交付。",
+        risk: "PCIe 多卡通信和批处理策略会影响真实吞吐，需用实际 Agent 流程压测。",
+        expansion: "继续增加 Agent 时，按80B容量单元横向扩容到4套。"
+      },
+      {
+        id: "AG2",
+        tierName: "AG2 标准 Agent 生产档",
+        agentCeil: 20,
+        preset: { activeAgents: 20 },
+        capacityUnits: 4,
+        agentRange: "11-20 个活跃 Agent",
+        rpmRange: "110-400 LLM RPM",
+        scenario: "企业内多个知识库 Agent 或业务 Agent 同时使用。",
+        budget: "$120k-$280k",
+        platformVm: `${fastGptServerSizing.mid.zh} 建议纳入监控、日志、备份和容量看板。`,
+        inferenceNode: "1台推理节点：8×H200 141GB",
+        x86: "推理节点X86底座：建议≥64核CPU / 512GB内存 / ≥4TB NVMe/SSD；优先HGX/DGX/NVL形态。",
+        gpu: "8×H200 141GB。",
+        vram: "约1.1TB VRAM。",
+        llm: "约4套80B推理容量；可部署多个80B副本或按吞吐做连续批处理。",
+        serving: "vLLM/SGLang + 模型网关、队列、限流、上下文长度控制、日志和监控。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型同在推理节点部署；建议通过队列隔离导入/OCR与在线Agent。",
+        experience: "适合标准生产，能支撑多个 Agent 应用常态化运行。",
+        risk: "如果每个 Agent 都有长上下文和多轮工具调用，实际吞吐会低于纯问答估算。",
+        expansion: "Agent 数量继续翻倍时，优先升级到8×H200/B300或增加第二节点。"
+      },
+      {
+        id: "AG3",
+        tierName: "AG3 企业 Agent 并发档",
+        agentCeil: 40,
+        preset: { activeAgents: 40 },
+        capacityUnits: 8,
+        agentRange: "21-40 个活跃 Agent",
+        rpmRange: "210-800 LLM RPM",
+        scenario: "多团队、多业务线 Agent 同时在线，开始需要平台化治理。",
+        budget: "$300k-$600k",
+        platformVm: `${fastGptServerSizing.high.zh} 高可用、备份和日志归档需项目化确认。`,
+        inferenceNode: "1台推理节点：8×B300",
+        x86: "推理节点X86底座：建议≥64-96核CPU / 512GB-1TB内存 / ≥4TB NVMe/SSD；优先DGX/HGX整机。",
+        gpu: "8×B300。",
+        vram: "约2.1TB VRAM。",
+        llm: "约8套80B推理容量；建议按 Agent 组、优先级和请求类型做路由。",
+        serving: "需要多租户模型网关、配额、队列、缓存、监控、审计和容量看板。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型同在推理节点部署；通过网关和队列治理资源占用。",
+        experience: "企业级 Agent 并发体验更稳，适合正式 SLA 场景。",
+        risk: "对机房供电、散热、供货周期、运维能力和推理框架版本要求更高。",
+        expansion: "继续增长时，按第二个8卡节点横向扩容。"
+      },
+      {
+        id: "AG4",
+        tierName: "AG4 多节点 Agent 平台档",
+        agentCeil: 80,
+        preset: { activeAgents: 80 },
+        capacityUnits: 16,
+        agentRange: "41-80 个活跃 Agent",
+        rpmRange: "410-1,600 LLM RPM",
+        scenario: "企业 Agent 平台/API Hub，多业务线共享模型能力。",
+        budget: "$600k-$1.2M",
+        platformVm: `${fastGptServerSizing.high.zh} 平台服务建议高可用；数据库、向量库、文件服务、备份和日志需专项设计。`,
+        inferenceNode: "2台同规格推理节点：每台8×B300",
+        x86: "每台推理节点X86底座：建议≥64-96核CPU / 512GB-1TB内存 / ≥4TB NVMe/SSD；另需调度、监控、集群网络与存储资源。",
+        gpu: "每台8×B300，共16×B300。",
+        vram: "约4.2TB VRAM。",
+        llm: "约16套80B推理容量；按业务线、租户和优先级拆分容量。",
+        serving: "必须具备调度、限流、排队、多租户、监控、日志、备份与故障切换。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型部署在同规格推理节点集群中，在线问答、OCR导入、批处理分队列。",
+        experience: "平台级能力，适合对外提供多个 Agent 应用入口。",
+        risk: "网络、存储、监控和运维投入是必要项，需与 GPU 服务器同步规划。",
+        expansion: "继续按8卡节点扩展，或升级到B300/GB300级基础设施。"
+      },
+      {
+        id: "AG5",
+        tierName: "AG5 大规模 Agent 平台档",
+        agentCeil: 160,
+        preset: { activeAgents: 160 },
+        capacityUnits: 32,
+        agentRange: "81-160 个活跃 Agent",
+        rpmRange: "810-3,200 LLM RPM",
+        scenario: "集团级 Agent 平台，多个部门、多租户和高并发API共享。",
+        budget: "$1.2M-$2.5M",
+        platformVm: `${fastGptServerSizing.highScale.zh} 平台、数据库、向量库、文件服务、模型网关和监控均建议高可用部署。`,
+        inferenceNode: "4台同规格推理节点：每台8×B300",
+        x86: "每台推理节点X86底座：建议≥64-96核CPU / 512GB-1TB内存 / ≥4TB NVMe/SSD；需要高速网络和统一调度。",
+        gpu: "每台8×B300，共32×B300。",
+        vram: "约8.4TB VRAM。",
+        llm: "约32套80B推理容量；需要容量治理、计量、配额和故障切换。",
+        serving: "多节点模型网关 + 调度 + 队列 + 缓存 + 审计 + 容量看板。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型部署在同规格推理节点集群中，按在线RAG、OCR导入、批处理拆分队列。",
+        experience: "支撑大规模 Agent 平台，但体验高度依赖路由、缓存和负载治理。",
+        risk: "预算、供货、机房、运维、安全与合规都需专项推进。",
+        expansion: "继续扩展到GB300 NVL72或多机架方案。"
+      },
+      {
+        id: "AG6",
+        tierName: "AG6 超大规模 Agent 集群档",
+        agentCeil: Infinity,
+        preset: { activeAgents: 320 },
+        capacityUnits: 64,
+        agentRange: "160+ 个活跃 Agent",
+        rpmRange: "3,200+ LLM RPM",
+        scenario: "集团级/商业化 Agent 云，超大规模多租户和API负载。",
+        budget: "$2.5M+，需专项设计",
+        platformVm: `${fastGptServerSizing.highScale.zh} 同时按平台工程设计多区域、容灾、计量、审计和统一运维。`,
+        inferenceNode: "GB300 NVL72同规格推理机架",
+        x86: "推理机架底座：X86/CPU、内存、本地NVMe、RDMA/高速网络、共享存储与监控按硬件厂商整柜方案专项设计。",
+        gpu: "GB300 NVL72同规格GPU。",
+        vram: "约20TB+ GPU Memory。",
+        llm: "64套以上80B推理容量，或按更大模型/多模型混部专项规划。",
+        serving: "机架级调度、队列、限流、配额、审计、计量、缓存、灾备和容量治理。",
+        smallModels: "Embedding + rerank + OCR/文档解析小模型部署在同规格推理机架中，批处理和在线RAG分队列治理。",
+        experience: "面向集团级 Agent Factory，需专项容量设计。",
+        risk: "预算、液冷、供应链、合规、安全和运维要求高；必须专项方案设计。",
+        expansion: "按机架/区域横向扩展。"
+      }
+    ];
+
+    const fastGptComponentCatalog = {
+      embedding: {
+        name: "Embedding 小模型",
+        role: "把知识库文档切片转换为向量，影响召回范围和语义匹配质量。",
+        resource: "纳入三类小模型组合；起步与 rerank、OCR 合计约16C CPU / 44GB内存 / 24GB显存。"
+      },
+      rerank: {
+        name: "rerank 小模型",
+        role: "对召回片段进行二次排序，提升 Agent 回答相关性和稳定性。",
+        resource: "纳入三类小模型组合；正式 RAG/Agent 生产建议默认启用。"
+      },
+      ocr: {
+        name: "OCR / 文档解析小模型",
+        role: "处理图片、扫描件、复杂版式文档和文档解析链路。",
+        resource: "纳入三类小模型组合；文档量大或扫描件多时，通过推理节点内队列和资源配额隔离。"
+      }
+    };
+
+    const sourceLinks = [
+      {
+        label: "NVIDIA H200 Tensor Core GPU - 141GB HBM3e 规格",
+        url: "https://www.nvidia.com/en-us/data-center/h200/"
+      },
+      {
+        label: "NVIDIA Blackwell GPU Architecture - B200 / GB200 产品族",
+        url: "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/"
+      },
+      {
+        label: "NVIDIA GB300 NVL72 - 机架级 AI 基础设施规格",
+        url: "https://www.nvidia.com/en-us/data-center/gb300-nvl72/"
+      },
+      {
+        label: "vLLM 文档 - 推理服务、KV Cache 和 serving 参考",
+        url: "https://docs.vllm.ai/"
+      },
+      {
+        label: "SGLang 文档 - LLM serving 和运行时参考",
+        url: "https://docs.sglang.ai/"
+      }
+    ];
+
+    const state = {
+      product: "CoStrict",
+      language: "zh",
+      model: "DeepSeek V4 Flash",
+      scale: "lt20"
+    };
+
+    const selectors = {
+      model: document.getElementById("modelSelect"),
+      scale: document.getElementById("scaleSelect")
+    };
+
+    const fastSelectors = {
+      activeAgents: document.getElementById("fastAgentInput")
+    };
+
+    const pageTitleZh = "CoStrict / FastGPT 私有化部署硬件选型助手";
+
+    const englishText = {
+      "语言切换": "Language switch",
+      "产品切换": "Product switcher",
+      "默认选型口径": "Default sizing assumptions",
+      "CoStrict / FastGPT 私有化部署硬件选型助手": "CoStrict / FastGPT Private Deployment Hardware Sizing Advisor",
+      "两个产品共用顶部入口，但选型逻辑分开：CoStrict 按编码模型和研发/业务规模估算，FastGPT 按活跃 Agent 数量和大模型 RPM 映射硬件档位。": "Both products share the top entry point, with separate sizing logic: CoStrict maps coding model and R&D/business scale to a recommended tier, while FastGPT maps active Agents and LLM RPM to hardware tiers.",
+      "版本口径：2026-06-02": "Version basis: 2026-06-02",
+      "美元成本仅作参考估算": "USD cost estimates are indicative only",
+      "CoStrict 选型入口": "CoStrict Sizing Entry",
+      "选择编码模型和研发/业务规模后，页面按标准生产容量给出推荐配置。": "Select a coding model and team/business scale to generate a standard production-capacity recommendation.",
+      "模型选择": "Model",
+      "研发和业务规模": "R&D and Business Scale",
+      "总显存": "Total VRAM",
+      "适合规模": "Suitable Scale",
+      "生产交付判断": "Production Readiness",
+      "上下文容量口径": "Context Capacity Basis",
+      "推荐硬件配置": "Recommended Hardware Configuration",
+      "部署形态": "Deployment Pattern",
+      "成本估算": "Cost Estimate",
+      "参考预算区间": "Reference Budget Range",
+      "预算以美元区间表达，仅用于方案估算；最终以供应商报价、交付区域、质保、供电散热和上架条件为准。": "Budgets are expressed as USD ranges for solution estimation only; final numbers depend on supplier quotes, delivery region, warranty, power/cooling, and rack conditions.",
+      "推荐原因与预期效果": "Recommendation Rationale and Expected Outcome",
+      "推荐原因：": "Rationale:",
+      "预期使用效果：": "Expected Outcome:",
+      "风险提示": "Risk Notes",
+      "模型效果对比表": "Model Capability Comparison",
+      "以下对比主要面向 CoStrict 编码场景；FastGPT 场景可参考成本、上下文与硬件门槛口径。": "The comparison primarily targets CoStrict coding scenarios; FastGPT scenarios can reference the same cost, context, and hardware-threshold logic.",
+      "关键风险边界": "Key Risk Boundaries",
+      "本页面按 200K context 能力起步设计，容量估算按平均 60K tokens / 活跃请求测算；若默认开放 200K 长上下文，需要上调 GPU 或节点数并压测确认。": "This page starts from 200K-context capability and sizes capacity at an average of 60K tokens per active request; if 200K long context is enabled by default, increase GPU or node count and validate with load testing.",
+      "CoStrict 生产选型不提供低配/压缩档；POC 或技术验证需另行专项评估，不与本页生产交付方案混用。": "CoStrict production sizing does not include low-end or compressed tiers; POC or technical validation should be assessed separately and not mixed with this production-delivery plan.",
+      "实际并发能力取决于上下文长度、输出长度、推理框架、KV Cache、并发队列、检索命中率、模型精度和量化方式。": "Actual concurrency depends on context length, output length, inference framework, KV Cache, queues, retrieval hit rate, model precision, and quantization.",
+      "生产长上下文和复杂 Agent 优先按 H200 / B200 / B300 或 HGX / NVLink / NVSwitch 整机规划。": "For production long-context and complex Agent workloads, prioritize H200 / B200 / B300 or full-system HGX / NVLink / NVSwitch designs.",
+      "硬件成本使用美元区间作为参考估算，最终以供应商报价、交付区域、质保、供电散热和上架条件为准。": "Hardware costs use USD ranges as reference estimates; final pricing depends on supplier quotes, delivery region, warranty, power/cooling, and rack conditions.",
+      "集团级或多节点方案应按平台工程交付，需要包含模型网关、队列、配额、审计、监控、日志、缓存、备份和容量治理。": "Group-level or multi-node solutions should be delivered as platform engineering, including model gateway, queues, quotas, audit, monitoring, logs, cache, backup, and capacity governance.",
+      "公开规格校验口径": "Public Specification References",
+      "推荐规则结合标准选型口径、公开 GPU 规格和私有化部署工程经验整理。以下链接仅用于核对 GPU 显存与整机形态，不代表报价。": "The rules combine standard sizing assumptions, public GPU specifications, and private-deployment engineering experience. These links are only for checking GPU memory and system form factor, not pricing.",
+      "FastGPT 选型入口": "FastGPT Sizing Entry",
+      "输入需要支撑的活跃 Agent 数量。默认每个 Agent 每分钟 2-5 次请求，每次请求触发 3-5 次大模型调用，容量估算简化为 10-20 LLM RPM / Agent。": "Enter the number of active Agents to support. By default, each Agent sends 2-5 requests per minute, each request triggers 3-5 LLM calls, and sizing is simplified to 10-20 LLM RPM per Agent.",
+      "活跃 Agent 数量": "Active Agent Count",
+      "起步按 5 个活跃 Agent 估算；Agent 数量翻倍，总 RPM 与大模型 GPU 容量同步翻倍。": "The starting point is 5 active Agents; when Agent count doubles, total RPM and LLM GPU capacity double as well.",
+      "默认本地部署": "Default Local Deployment",
+      "Qwen3-Next 80B 起步": "Qwen3-Next 80B Baseline",
+      "GPU 随 Agent 翻倍扩容": "GPU Capacity Doubles with Agents",
+      "活跃 Agent": "Active Agents",
+      "估算 LLM RPM": "Estimated LLM RPM",
+      "推理节点规格": "Inference Node Spec",
+      "同规格显卡": "Same GPU Model",
+      "Agent 档位总览": "Agent Tier Overview",
+      "点击任意档位可回填活跃 Agent 数": "Click any tier to fill the active Agent count",
+      "资源配置": "Resource Configuration",
+      "默认口径与交付边界": "Default Assumptions and Delivery Boundaries",
+      "固定按本地 80B 大模型 + 三类小模型方案": "Fixed to local 80B LLM plus three small-model services",
+      "标准组件": "Standard Components",
+      "上线前校验项": "Pre-launch Checklist",
+      "详细资源拆分": "Detailed Resource Breakdown",
+      "预算友好": "Budget Friendly",
+      "中等成本": "Medium Cost",
+      "中高成本": "Mid-high Cost",
+      "高成本": "High Cost",
+      "战略级投入": "Strategic Investment",
+      "$40k - $120k USD，需按供应商报价确认": "$40k - $120k USD; confirm with supplier quote",
+      "$120k - $260k USD，需按供应商报价确认": "$120k - $260k USD; confirm with supplier quote",
+      "$260k - $600k USD，需按供应商报价确认": "$260k - $600k USD; confirm with supplier quote",
+      "$600k - $1.5M USD，需按供应商报价确认": "$600k - $1.5M USD; confirm with supplier quote",
+      "$1.5M+ USD，需按机房、集群、供货和服务等级专项确认": "$1.5M+ USD; confirm by data center, cluster, supply, and service-level requirements",
+      "$600k - $1.2M USD，需按供应商报价确认": "$600k - $1.2M USD; confirm with supplier quote",
+      "$1.2M - $2.5M USD，需专项确认": "$1.2M - $2.5M USD; requires dedicated confirmation",
+      "$2M+ USD，需专项设计和供应商报价确认": "$2M+ USD; requires dedicated design and supplier quote",
+      "$3M+ USD，需按机架级方案专项确认": "$3M+ USD; requires rack-level solution confirmation",
+      "$2.5M+，需专项设计": "$2.5M+; requires dedicated design",
+      "DeepSeek V4 Flash（生产起步模型，兼顾编码质量与成本）": "DeepSeek V4 Flash (production baseline model, balancing coding quality and cost)",
+      "GLM-5.1（质量优先模型，适合复杂推理场景）": "GLM-5.1 (quality-first model for complex reasoning scenarios)",
+      "20 人以内研发/业务团队": "R&D/business team under 20 people",
+      "20-50 人研发/业务团队": "20-50 person R&D/business team",
+      "50-100 人研发/业务中心": "50-100 person R&D/business center",
+      "100-300 人企业研发/业务平台": "100-300 person enterprise R&D/business platform",
+      "300 人以上集团级 AI Infra": "300+ person group-level AI Infra",
+      "标准生产口径": "Standard Production Basis",
+      "推荐生产": "Recommended for Production",
+      "战略级方案": "Strategic Solution",
+      "成本等级": "Cost Level",
+      "指标": "Metric",
+      "成本": "Cost",
+      "编码能力": "Coding Capability",
+      "长上下文能力": "Long-context Capability",
+      "Agentic Coding 能力": "Agentic Coding Capability",
+      "硬件门槛": "Hardware Threshold",
+      "适用场景": "Applicable Scenario",
+      "代码理解能力": "Code Understanding",
+      "代码生成 / 修改能力": "Code Generation / Modification",
+      "并发能力": "Concurrency",
+      "成本敏感度": "Cost Sensitivity",
+      "推荐使用场景": "Recommended Scenario",
+      "风险边界": "Risk Boundary",
+      "推荐档位": "Recommended Tier",
+      "预期体验": "Expected Experience",
+      "扩展建议": "Expansion Advice",
+      "硬件资源": "Hardware Resources",
+      "交付口径": "Delivery Basis",
+      "Agent 吞吐锚点": "Agent Throughput Anchor",
+      "当前输入": "Current Input",
+      "每 Agent 请求假设": "Per-Agent Request Assumption",
+      "总 LLM RPM": "Total LLM RPM",
+      "80B 容量单元": "80B Capacity Units",
+      "Server 节点": "Server Node",
+      "推理节点 X86底座": "Inference Node X86 Base",
+      "推理节点 GPU": "Inference Node GPU",
+      "推理节点模型": "Inference Node Models",
+      "CPU": "CPU",
+      "内存": "Memory",
+      "存储": "Storage",
+      "用途": "Purpose",
+      "GPU资源（显卡 / 总显存）": "GPU Resources (Cards / Total VRAM)",
+      "GPU 型号与数量": "GPU Model and Count",
+      "硬件形态": "Hardware Form Factor",
+      "GPU推理节点：X86服务器底座": "GPU Inference Node: X86 Server Base",
+      "推荐 CPU": "Recommended CPU",
+      "网络": "Network",
+      "容量：": "Capacity:",
+      "预算：": "Budget:",
+      "作用：": "Role:",
+      "资源：": "Resources:",
+      "必备": "Required",
+      "FastGPT Server 节点": "FastGPT Server Node",
+      "FastGPT 推理节点": "FastGPT Inference Node",
+      "Server 节点：FastGPT 后台应用": "Server Node: FastGPT Backend Application",
+      "推理节点：三类小模型": "Inference Node: Three Small Models",
+      "推理节点：Qwen3-Next 80B": "Inference Node: Qwen3-Next 80B",
+      "节点角色：FastGPT 后台应用服务。": "Node role: FastGPT backend application service.",
+      "节点组成：X86 底座 + 同规格 GPU + 大模型 + 小模型 + 推理框架。": "Node composition: X86 base + same-model GPUs + LLM + small models + inference framework.",
+      "承载 FastGPT 平台服务、应用编排、知识库、数据库/向量库、文件服务。": "Runs FastGPT platform services, application orchestration, knowledge base, database/vector database, and file services.",
+      "知识库存储按文档体积约3×预留，文档、临时文件、日志和备份需按实际数据量扩容。": "Reserve knowledge-base storage at roughly 3x document volume; expand documents, temp files, logs, and backups based on actual data volume.",
+      "与推理节点分离部署，Server 节点不承载本地大模型和小模型推理。": "Deploy separately from inference nodes; the Server node does not run local LLM or small-model inference.",
+      "预算区间为参考估算，最终以供应商报价为准": "Budget range is an indicative estimate; final pricing depends on supplier quote",
+      "两类节点": "Two Node Types",
+      "推理节点": "Inference Node",
+      "同规格 NVIDIA GPU": "Same-model NVIDIA GPUs",
+      "Embedding 小模型": "Embedding Small Model",
+      "rerank 小模型": "rerank Small Model",
+      "OCR / 文档解析小模型": "OCR / Document Parsing Small Model",
+      "NVIDIA H200 Tensor Core GPU - 141GB HBM3e 规格": "NVIDIA H200 Tensor Core GPU - 141GB HBM3e specifications",
+      "NVIDIA Blackwell GPU Architecture - B200 / GB200 产品族": "NVIDIA Blackwell GPU Architecture - B200 / GB200 product family",
+      "NVIDIA GB300 NVL72 - 机架级 AI 基础设施规格": "NVIDIA GB300 NVL72 - rack-scale AI infrastructure specifications",
+      "vLLM 文档 - 推理服务、KV Cache 和 serving 参考": "vLLM documentation - inference serving, KV Cache, and serving reference",
+      "SGLang 文档 - LLM serving 和运行时参考": "SGLang documentation - LLM serving and runtime reference",
+      "当前组合不建议作为正式生产交付。CoStrict 生产选型需按 H200 / B200 / B300 等大模型推理容量规划，不能按小模型或低配硬件估算。": "The current combination is not recommended for formal production delivery. CoStrict production sizing should be planned around H200 / B200 / B300-class LLM inference capacity, not small-model or low-end hardware estimates.",
+      "200K 起步能力验证；平均 60K / 活跃请求测算，不承诺生产并发": "200K baseline capability validation; sized at 60K average tokens per active request, with no production-concurrency commitment",
+      "200K 起步；平均 60K / 活跃请求测算，多节点按压测扩容": "200K baseline; sized at 60K average tokens per active request, with multi-node expansion based on load testing",
+      "200K 起步；平均 60K / 活跃请求测算，峰值需队列治理": "200K baseline; sized at 60K average tokens per active request, with peak load governed by queues",
+      "容量默认按标准生产交付口径规划，低配验证和压缩成本不作为本页默认选项。": "Capacity is planned for standard production delivery; low-end validation and cost compression are not default options on this page.",
+      "默认按平均 60K tokens / 活跃请求测算，200K 峰值任务通过模型网关、队列、限流和容量看板治理。": "The default sizing uses an average of 60K tokens per active request, with 200K peak tasks governed through the model gateway, queues, rate limits, and capacity dashboards.",
+      "中高，硬件门槛明显高于性价比路线。": "Mid-high; the hardware threshold is clearly above cost-efficiency routes.",
+      "高，质量优先场景需接受更高投入。": "High; quality-first scenarios require higher investment.",
+      "复杂代码理解、修改和定位能力更强。": "Stronger at complex code understanding, modification, and issue localization.",
+      "综合代码理解和复杂推理能力最强。": "Strongest overall code understanding and complex reasoning capability.",
+      "按 200K 起步、平均 60K 测算；更高上下文专项验证。": "Starts at 200K and sizes at 60K average; higher context requires dedicated validation.",
+      "按 200K 起步、平均 60K 测算；必须以高显存和调度治理为前提。": "Starts at 200K and sizes at 60K average; must assume high VRAM and scheduling governance.",
+      "适合重度 Agent，建议 H200 起步。": "Suitable for heavy Agent workloads; H200 is recommended as the baseline.",
+      "适合高质量重度 Agent，生产起点建议 8×H200。": "Suitable for high-quality heavy Agent workloads; 8xH200 is recommended as the production baseline.",
+      "生产 20 人建议 4×H200 起步；专项 POC 另行评估。": "For 20-person production, start with 4xH200; dedicated POC should be assessed separately.",
+      "生产建议 8×H200 起步；低配不作为正式交付方案。": "Production should start with 8xH200; low-end tiers are not formal delivery options.",
+      "重视编码质量、长上下文和 Agent 的研发团队。": "R&D teams that value coding quality, long context, and Agents.",
+      "投入充足、质量优先、复杂推理和关键研发平台。": "Well-funded, quality-first, complex-reasoning, and critical R&D platforms.",
+      "强编码能力和长上下文路线，生产方案从 H200 级容量起步。": "Strong coding and long-context route; production plans start from H200-class capacity.",
+      "高。适合复杂代码理解、跨文件依赖和较高质量代码问答。": "High. Suitable for complex code understanding, cross-file dependencies, and higher-quality code Q&A.",
+      "高。适合复杂修改、重构、问题定位和多步骤代码生成。": "High. Suitable for complex changes, refactoring, issue localization, and multi-step code generation.",
+      "高。适合 Agentic Coding，但需要 H200 / B200 / B300 级容量兜底。": "High. Suitable for Agentic Coding, backed by H200 / B200 / B300-class capacity.",
+      "强。本页面按 200K context 起步设计，平均按 60K tokens / 活跃请求估算；384K / 1M context 只作为专项能力。": "Strong. This page starts from 200K context and sizes at an average of 60K tokens per active request; 384K / 1M context is treated as a dedicated capability.",
+      "中等。高质量和 200K 长上下文会显著消耗 KV Cache，需要队列、限流和模型副本治理。": "Medium. High quality and 200K long context consume significant KV Cache, requiring queues, rate limits, and model-replica governance.",
+      "中高。硬件门槛高，需按生产并发和长上下文容量规划。": "Mid-high. The hardware threshold is high and should be planned around production concurrency and long-context capacity.",
+      "重视编码质量、复杂代码理解、长上下文和 Agentic Coding 的生产场景。": "Production scenarios focused on coding quality, complex code understanding, long context, and Agentic Coding.",
+      "生产建议从 H200 级方案起步；POC 或技术验证需单独评估，不纳入本页生产方案。": "Production should start from H200-class solutions; POC or technical validation should be assessed separately and is not part of this production plan.",
+      "质量优先路线，适合重视模型能力、复杂推理和综合代码理解能力的场景。": "Quality-first route for scenarios that prioritize model capability, complex reasoning, and overall code understanding.",
+      "很高。适合复杂业务代码、跨模块理解和高质量问答。": "Very high. Suitable for complex business code, cross-module understanding, and high-quality Q&A.",
+      "很高。适合复杂重构、推理型代码修改和高价值任务。": "Very high. Suitable for complex refactoring, reasoning-heavy code changes, and high-value tasks.",
+      "很高。适合重度 Agent 和多步骤任务，但必须配置充足 GPU 与调度治理。": "Very high. Suitable for heavy Agents and multi-step tasks, but requires sufficient GPUs and scheduling governance.",
+      "强。应以 H200 / B200 / B300 / GB 系列容量设计为前提，按 200K 起步、平均 60K 测算。": "Strong. Should assume H200 / B200 / B300 / GB-series capacity, starting at 200K and sizing at 60K average.",
+      "中等。质量优先通常意味着更高单请求成本和相同投入内更低并发。": "Medium. Quality-first choices usually mean higher per-request cost and lower concurrency at the same investment.",
+      "高。不建议用入门 GPU 档位承载生产方案。": "High. Entry-level GPU tiers are not recommended for production plans.",
+      "投入充足、强调模型质量、复杂推理和关键代码任务的场景。": "Well-funded scenarios emphasizing model quality, complex reasoning, and critical code tasks.",
+      "小团队生产起点建议 8×H200；低配/压缩档不作为本页生产方案。": "Small-team production should start at 8xH200; low-end or compressed tiers are not production options on this page."
+    };
+
+    const englishFragments = [
+      ...Object.entries(englishText),
+      ["D1：DeepSeek 20人生产起步档", "D1: DeepSeek 20-person Production Baseline"],
+      ["D2：DeepSeek 20-50人标准生产档", "D2: DeepSeek 20-50 Person Standard Production"],
+      ["D3：DeepSeek 50-100人研发中心档", "D3: DeepSeek 50-100 Person R&D Center"],
+      ["D4：DeepSeek 100人以上企业平台档", "D4: DeepSeek 100+ Person Enterprise Platform"],
+      ["G1：GLM 小团队生产起步档", "G1: GLM Small-team Production Baseline"],
+      ["G2：GLM 50人以上重度 Agent 档", "G2: GLM 50+ Person Heavy Agent Tier"],
+      ["G3：GLM 100-300人企业研发平台档", "G3: GLM 100-300 Person Enterprise R&D Platform"],
+      ["G4：GLM 集团级 AI Infra 档", "G4: GLM Group-level AI Infra"],
+      ["AG0 起步 Agent 档", "AG0 Starter Agent Tier"],
+      ["AG1 小规模 Agent 生产档", "AG1 Small-scale Agent Production Tier"],
+      ["AG2 标准 Agent 生产档", "AG2 Standard Agent Production Tier"],
+      ["AG3 企业 Agent 并发档", "AG3 Enterprise Agent Concurrency Tier"],
+      ["AG4 多节点 Agent 平台档", "AG4 Multi-node Agent Platform Tier"],
+      ["AG5 大规模 Agent 平台档", "AG5 Large-scale Agent Platform Tier"],
+      ["AG6 超大规模 Agent 集群档", "AG6 Ultra-large Agent Cluster Tier"],
+      ["起步 Agent 档", "Starter Agent Tier"],
+      ["小规模 Agent 生产档", "Small-scale Agent Production Tier"],
+      ["标准 Agent 生产档", "Standard Agent Production Tier"],
+      ["企业 Agent 并发档", "Enterprise Agent Concurrency Tier"],
+      ["多节点 Agent 平台档", "Multi-node Agent Platform Tier"],
+      ["大规模 Agent 平台档", "Large-scale Agent Platform Tier"],
+      ["超大规模 Agent 集群档", "Ultra-large Agent Cluster Tier"],
+      ["CoStrict 推荐分离部署：CoStrict Server VM 固定按 16C / 32G / 512GB 独立计算，大模型推理部署在 GPU 节点，GPU 节点需包含 X86 服务器底座、CUDA / 驱动、模型缓存、推理框架、网关、队列与监控。", "CoStrict recommends separate deployment: the CoStrict Server VM is fixed at 16C / 32G / 512GB as independent compute, while LLM inference runs on GPU nodes. GPU nodes should include the X86 server base, CUDA / drivers, model cache, inference framework, gateway, queues, and monitoring."],
+      ["CoStrict Server VM（业务服务，独立准备）", "CoStrict Server VM (business services, prepared separately)"],
+      ["LLM Service GPU 推理节点（大模型服务，独立准备）", "LLM Service GPU Inference Node (LLM service, prepared separately)"],
+      ["部署 CoStrict Web / API、管理服务、任务编排、配置、审计、日志、数据库 / 缓存等平台服务；不承载大模型推理。", "Runs CoStrict Web / API, management services, task orchestration, configuration, audit, logs, database/cache, and other platform services; it does not run LLM inference."],
+      ["分离部署", "Separate deployment"],
+      ["多节点分离部署", "Multi-node separate deployment"],
+      ["企业平台分离部署", "Enterprise platform separate deployment"],
+      ["企业 AI Infra", "Enterprise AI Infra"],
+      ["集团级 AI Coding Factory", "Group-level AI Coding Factory"],
+      ["GPU 服务器", "GPU server"],
+      ["GPU 节点", "GPU node"],
+      ["GPU 集群", "GPU cluster"],
+      ["GPU推理节点", "GPU inference node"],
+      ["推理节点X86底座", "Inference node X86 base"],
+      ["每台推理节点X86底座", "X86 base per inference node"],
+      ["推理机架底座", "Inference rack base"],
+      ["独立VM", "Dedicated VM"],
+      ["12核CPU", "12-core CPU"],
+      ["16核CPU", "16-core CPU"],
+      ["32核CPU", "32-core CPU"],
+      ["48-64核CPU", "48-64 core CPU"],
+      ["64核CPU", "64-core CPU"],
+      ["64-96核CPU", "64-96 core CPU"],
+      ["64C-96C", "64C-96C"],
+      ["64C-128C", "64C-128C"],
+      ["24GB内存", "24GB memory"],
+      ["44GB内存", "44GB memory"],
+      ["256GB内存", "256GB memory"],
+      ["512GB内存", "512GB memory"],
+      ["512GB-1TB内存", "512GB-1TB memory"],
+      ["600GB存储", "600GB storage"],
+      ["显存", "VRAM"],
+      ["总显存", "total VRAM"],
+      ["合计约", "total approx."],
+      ["约", "approx."],
+      ["起步", "baseline"],
+      ["生产", "production"],
+      ["标准", "standard"],
+      ["小团队", "small-team"],
+      ["研发中心", "R&D center"],
+      ["企业研发平台", "enterprise R&D platform"],
+      ["企业平台", "enterprise platform"],
+      ["集团级", "group-level"],
+      ["多节点", "multi-node"],
+      ["同规格", "same-model"],
+      ["同一型号", "same model"],
+      ["同一种 GPU", "same GPU model"],
+      ["同在推理节点部署", "deployed on the same inference node"],
+      ["三类小模型", "three small models"],
+      ["文档解析", "document parsing"],
+      ["知识库", "knowledge base"],
+      ["向量库", "vector database"],
+      ["数据库", "database"],
+      ["文件服务", "file service"],
+      ["应用编排", "application orchestration"],
+      ["模型网关", "model gateway"],
+      ["队列", "queues"],
+      ["限流", "rate limiting"],
+      ["上下文长度控制", "context-length control"],
+      ["上下文缓存", "context cache"],
+      ["监控", "monitoring"],
+      ["审计", "audit"],
+      ["日志", "logs"],
+      ["备份", "backup"],
+      ["容量看板", "capacity dashboard"],
+      ["容量治理", "capacity governance"],
+      ["配额", "quotas"],
+      ["计量", "metering"],
+      ["容灾", "disaster recovery"],
+      ["缓存", "cache"],
+      ["调度", "scheduling"],
+      ["优先级", "priority"],
+      ["多租户", "multi-tenant"],
+      ["故障切换", "failover"],
+      ["共享存储", "shared storage"],
+      ["模型缓存", "model cache"],
+      ["日志归档", "log archival"],
+      ["本地 NVMe", "local NVMe"],
+      ["高速网络", "high-speed network"],
+      ["统一调度", "unified scheduling"],
+      ["供应商报价", "supplier quote"],
+      ["专项确认", "dedicated confirmation"],
+      ["专项设计", "dedicated design"],
+      ["机架级", "rack-scale"],
+      ["整柜", "rack"],
+      ["整机", "full-system"],
+      ["厂商配置", "vendor configuration"],
+      ["液冷", "liquid cooling"],
+      ["供货", "supply"],
+      ["供应链", "supply chain"],
+      ["合规", "compliance"],
+      ["安全", "security"],
+      ["运维", "operations"],
+      ["机房", "data center"],
+      ["网络", "network"],
+      ["供电", "power"],
+      ["散热", "cooling"],
+      ["业务服务高可用", "high availability for business services"],
+      ["高可用", "high availability"],
+      ["单节点", "single node"],
+      ["双节点", "dual node"],
+      ["第二节点", "second node"],
+      ["低配", "low-end"],
+      ["压缩档", "compressed tier"],
+      ["正式交付方案", "formal delivery option"],
+      ["生产方案", "production plan"],
+      ["生产交付", "production delivery"],
+      ["压测", "load testing"],
+      ["真实吞吐", "actual throughput"],
+      ["峰值并发", "peak concurrency"],
+      ["峰值", "peak"],
+      ["活跃请求", "active request"],
+      ["用户请求", "user requests"],
+      ["大模型调用", "LLM calls"],
+      ["大模型", "LLM"],
+      ["主模型", "primary model"],
+      ["小模型", "small models"],
+      ["模型副本", "model replicas"],
+      ["推理服务", "inference service"],
+      ["推理容量", "inference capacity"],
+      ["推理框架", "inference framework"],
+      ["批处理", "batch processing"],
+      ["在线请求", "online requests"],
+      ["在线推理", "online inference"],
+      ["在线问答", "online Q&A"],
+      ["导入", "import"],
+      ["后台分析任务", "background analysis tasks"],
+      ["后台批量分析", "background batch analysis"],
+      ["后台应用", "backend application"],
+      ["后台应用服务", "backend application service"],
+      ["复杂代码理解", "complex code understanding"],
+      ["代码修改", "code modification"],
+      ["复杂修改", "complex changes"],
+      ["复杂推理", "complex reasoning"],
+      ["重构", "refactoring"],
+      ["问题定位", "issue localization"],
+      ["关键代码任务", "critical code tasks"],
+      ["关键项目代码理解", "critical project code understanding"],
+      ["高质量代码问答", "high-quality code Q&A"],
+      ["高质量 Agentic Coding", "high-quality Agentic Coding"],
+      ["复杂 Agent", "complex Agents"],
+      ["重度 Agent", "heavy Agents"],
+      ["多步 Agent", "multi-step Agents"],
+      ["多步骤任务", "multi-step tasks"],
+      ["长上下文", "long context"],
+      ["跨文件依赖", "cross-file dependencies"],
+      ["跨模块理解", "cross-module understanding"],
+      ["跨项目代码理解", "cross-project code understanding"],
+      ["团队隔离", "team isolation"],
+      ["多团队", "multi-team"],
+      ["多业务线", "multi-business-line"],
+      ["多部门", "multi-department"],
+      ["租户", "tenant"],
+      ["业务线", "business line"],
+      ["研发团队", "R&D team"],
+      ["研发/业务团队", "R&D/business team"],
+      ["研发/业务中心", "R&D/business center"],
+      ["研发/业务平台", "R&D/business platform"],
+      ["商业化 AI Coding 服务", "commercial AI Coding service"],
+      ["商业化 Agent 云", "commercial Agent cloud"],
+      ["部门级知识库", "department-level knowledge base"],
+      ["核心 Agent", "core Agents"],
+      ["高价值 Agent 应用", "high-value Agent applications"],
+      ["Agent 应用", "Agent applications"],
+      ["Agent 问答", "Agent Q&A"],
+      ["Agent 工作流", "Agent workflows"],
+      ["Agent 链路", "Agent flows"],
+      ["工具调用链", "tool-call chain"],
+      ["容量估算", "capacity sizing"],
+      ["估算", "estimate"],
+      ["总吞吐", "total throughput"],
+      ["总 RPM", "total RPM"],
+      ["数量翻倍", "count doubles"],
+      ["线性翻倍", "doubles linearly"],
+      ["同步翻倍", "doubles in sync"],
+      ["横向扩容", "scale out"],
+      ["升档", "move up a tier"],
+      ["下一档", "next tier"],
+      ["增加", "add"],
+      ["升级", "upgrade"],
+      ["继续扩展到", "continue expanding to"],
+      ["按机架/区域横向扩展", "scale out by rack/region"],
+      ["当前按", "Currently sized at"],
+      ["当前命中", "Current matched tier"],
+      ["当前估算总吞吐", "Current estimated total throughput"],
+      ["当前总吞吐按", "Current total throughput is sized at"],
+      ["当前输入为", "Current input is"],
+      ["当前输入", "Current input"],
+      ["推荐", "recommended"],
+      ["包含", "includes"],
+      ["类资源", "resource types"],
+      ["默认", "default"],
+      ["固定按", "fixed to"],
+      ["本地", "local"],
+      ["路线", "route"],
+      ["方案", "solution"],
+      ["档位", "tier"],
+      ["档", "tier"],
+      ["能力", "capability"],
+      ["质量优先", "quality-first"],
+      ["成本", "cost"],
+      ["预算", "budget"],
+      ["投入", "investment"],
+      ["高质量", "high-quality"],
+      ["标准代码问答", "standard code Q&A"],
+      ["复杂任务试运行", "complex task trial run"],
+      ["较高质量", "higher-quality"],
+      ["核心编码模型路线", "core coding-model route"],
+      ["核心卖点", "core selling point"],
+      ["平台级", "platform-level"],
+      ["平台化治理", "platform governance"],
+      ["工程交付", "engineering delivery"],
+      ["服务等级", "service level"],
+      ["供货周期", "supply lead time"],
+      ["推理框架版本", "inference framework version"],
+      ["请求频率", "request frequency"],
+      ["业务时段", "business hours"],
+      ["上线前", "before launch"],
+      ["最终规格", "final specifications"],
+      ["最终", "final"],
+      ["真实 Agent", "real Agent"],
+      ["上下文长度", "context length"],
+      ["输出长度", "output length"],
+      ["检索命中率", "retrieval hit rate"],
+      ["模型精度", "model precision"],
+      ["量化方式", "quantization method"],
+      ["量化质量", "quantization quality"],
+      ["显卡", "GPU cards"],
+      ["张", ""],
+      ["台", ""],
+      ["套", "x"],
+      ["组", "sets of"],
+      ["人以上", "+ people"],
+      ["人以内", " people or fewer"],
+      ["人", " people"],
+      ["个活跃 Agent", " active Agents"],
+      ["次用户请求/分钟", " user requests/min"],
+      ["次大模型调用", " LLM calls"],
+      ["每次请求", "each request"],
+      ["每个 Agent", "each Agent"],
+      ["每 Agent", "per Agent"],
+      ["每节点", "per node"],
+      ["每台", "each"],
+      ["每个 GPU 节点", "each GPU node"],
+      ["每个活跃 Agent", "each active Agent"],
+      ["每个 Agent 10-20 LLM RPM", "10-20 LLM RPM per Agent"],
+      ["每 Agent 10-20 LLM RPM", "10-20 LLM RPM per Agent"],
+      ["，", ", "],
+      ["；", "; "],
+      ["。", "."],
+      ["：", ": "],
+      ["（", " ("],
+      ["）", ")"],
+      ["、", ", "],
+      ["或", "or"],
+      ["和", "and"],
+      ["与", "and"],
+      ["为", "as"],
+      ["按", "by"],
+      ["需", "requires"],
+      ["不", "not"],
+      ["在", "in"],
+      ["内", "within"],
+      ["中", "in"],
+      ["上", "on"]
+    ].sort((a, b) => b[0].length - a[0].length);
+
+    const productProfilesEn = {
+      CoStrict: {
+        routeNote: "CoStrict recommends separate deployment: the CoStrict Server VM is fixed at 16C / 32G / 512GB as independent compute, while LLM inference runs on GPU nodes. GPU nodes should include the X86 server base, CUDA / drivers, model cache, inference framework, gateway, queues, and monitoring.",
+        platformServerTitle: "CoStrict Server VM (business services, prepared separately)",
+        platformServer: {
+          cpu: "16C CPU",
+          memory: "32GB RAM",
+          storage: "512GB SSD",
+          role: "Runs CoStrict Web / API, management services, task orchestration, configuration, audit, logs, database/cache, and other platform services. It does not run LLM inference."
+        },
+        modelServerTitle: "LLM Service GPU Inference Node (LLM service, prepared separately)"
+      }
+    };
+
+    const modelLabelsEn = {
+      "DeepSeek V4 Flash": "DeepSeek V4 Flash",
+      "GLM-5.1": "GLM-5.1"
+    };
+
+    const scaleOptionsEn = {
+      lt20: "R&D/business team under 20 people",
+      "20_50": "20-50 person R&D/business team",
+      "50_100": "50-100 person R&D/business center",
+      "100_300": "100-300 person enterprise R&D/business platform",
+      gt300: "300+ person group-level AI Infra"
+    };
+
+    const modelEffectsEn = {
+      "DeepSeek V4 Flash": {
+        positioning: "Strong coding and long-context route; production plans start from H200-class capacity.",
+        codeUnderstanding: "High. Suitable for complex code understanding, cross-file dependencies, and higher-quality code Q&A.",
+        codeGeneration: "High. Suitable for complex changes, refactoring, issue localization, and multi-step code generation.",
+        agenticCoding: "High. Suitable for Agentic Coding, backed by H200 / B200 / B300-class capacity.",
+        longContext: "Strong. This page starts from 200K context and sizes at an average of 60K tokens per active request; 384K / 1M context is treated as a dedicated capability.",
+        concurrency: "Medium. High quality and 200K long context consume significant KV Cache, requiring queues, rate limits, and model-replica governance.",
+        costSensitivity: "Mid-high. The hardware threshold is high and should be planned around production concurrency and long-context capacity.",
+        recommendedUse: "Production scenarios focused on coding quality, complex code understanding, long context, and Agentic Coding.",
+        riskBoundary: "Production should start from H200-class solutions; POC or technical validation should be assessed separately and is not part of this production plan."
+      },
+      "GLM-5.1": {
+        positioning: "Quality-first route for scenarios that prioritize model capability, complex reasoning, and overall code understanding.",
+        codeUnderstanding: "Very high. Suitable for complex business code, cross-module understanding, and high-quality Q&A.",
+        codeGeneration: "Very high. Suitable for complex refactoring, reasoning-heavy code changes, and high-value tasks.",
+        agenticCoding: "Very high. Suitable for heavy Agents and multi-step tasks, but requires sufficient GPUs and scheduling governance.",
+        longContext: "Strong. Should assume H200 / B200 / B300 / GB-series capacity, starting at 200K and sizing at 60K average.",
+        concurrency: "Medium. Quality-first choices usually mean higher per-request cost and lower concurrency at the same investment.",
+        costSensitivity: "High. Entry-level GPU tiers are not recommended for production plans.",
+        recommendedUse: "Well-funded scenarios emphasizing model quality, complex reasoning, and critical code tasks.",
+        riskBoundary: "Small-team production should start at 8xH200; low-end or compressed tiers are not production options on this page."
+      }
+    };
+
+    const compareRowsEn = [
+      ["Cost", "Mid-high; the hardware threshold is clearly above cost-efficiency routes.", "High; quality-first scenarios require higher investment."],
+      ["Coding Capability", "Stronger at complex code understanding, modification, and issue localization.", "Strongest overall code understanding and complex reasoning capability."],
+      ["Long-context Capability", "Starts at 200K and sizes at 60K average; higher context requires dedicated validation.", "Starts at 200K and sizes at 60K average; must assume high VRAM and scheduling governance."],
+      ["Agentic Coding Capability", "Suitable for heavy Agent workloads; H200 is recommended as the baseline.", "Suitable for high-quality heavy Agent workloads; 8xH200 is recommended as the production baseline."],
+      ["Hardware Threshold", "For 20-person production, start with 4xH200; dedicated POC should be assessed separately.", "Production should start with 8xH200; low-end tiers are not formal delivery options."],
+      ["Applicable Scenario", "R&D teams that value coding quality, long context, and Agents.", "Well-funded, quality-first, complex-reasoning, and critical R&D platforms."]
+    ];
+
+    const costLabelEn = {
+      [costBands.friendly.label]: "Budget Friendly",
+      [costBands.medium.label]: "Medium Cost",
+      [costBands.midHigh.label]: "Mid-high Cost",
+      [costBands.high.label]: "High Cost",
+      [costBands.strategic.label]: "Strategic Investment"
+    };
+
+    const readinessEn = {
+      "推荐生产": "Recommended for Production",
+      "战略级方案": "Strategic Solution"
+    };
+
+    const costRangeEn = {
+      "$260k - $600k USD，需按供应商报价确认": "$260k - $600k USD; confirm with supplier quote",
+      "$600k - $1.2M USD，需按供应商报价确认": "$600k - $1.2M USD; confirm with supplier quote",
+      "$1.2M - $2.5M USD，需专项确认": "$1.2M - $2.5M USD; requires dedicated confirmation",
+      "$1.5M+ USD，需按机房、集群、供货和服务等级专项确认": "$1.5M+ USD; confirm by data center, cluster, supply, and service-level requirements",
+      "$2M+ USD，需专项设计和供应商报价确认": "$2M+ USD; requires dedicated design and supplier quote",
+      "$3M+ USD，需按机架级方案专项确认": "$3M+ USD; requires rack-level solution confirmation"
+    };
+
+    const coStrictTierEn = {
+      D1: {
+        tierName: "D1: DeepSeek 20-person Production Baseline",
+        hardware: "4x H200 141GB GPU server, approx. 564GB VRAM total.",
+        totalVram: "Approx. 564GB",
+        cpu: "CoStrict VM: 16C. GPU node: recommended 64C X86 CPU.",
+        memory: "CoStrict VM: 32GB. GPU node: recommended 256GB-512GB.",
+        storage: "CoStrict VM: 512GB SSD. GPU node: 2TB-4TB NVMe.",
+        network: "10GbE-25GbE; H200 NVL / NVLink form factor preferred.",
+        deployment: "Separate deployment. vLLM / SGLang, model gateway, queues, rate limiting, context cache, and audit run on the GPU node or supporting services.",
+        suitableScale: "Production baseline for R&D/business teams under 20 people; standard code Q&A and complex-task trial runs.",
+        expectedEffect: "Provides a real production starting point for complex code understanding and entry-level Agentic Coding. Sized from 200K context with an average 60K tokens per active request.",
+        recommendationReason: "DeepSeek V4 Flash has higher coding-quality and context-capacity requirements, so 20-person production should not go below 4xH200.",
+        riskNotice: "Open 200K requests by user, task type, and peak quota. Treat 384K / 1M context as dedicated capability validation only."
+      },
+      D2: {
+        tierName: "D2: DeepSeek 20-50 Person Standard Production",
+        hardware: "8x H200 141GB HGX / DGX GPU server, approx. 1.13TB VRAM total.",
+        totalVram: "Approx. 1.13TB",
+        cpu: "CoStrict VM: 16C. GPU node: recommended 64C-96C X86 CPU.",
+        memory: "CoStrict VM: 32GB. GPU node: recommended 512GB.",
+        storage: "CoStrict VM: 512GB SSD. GPU node: 4TB NVMe baseline.",
+        network: "25GbE baseline; HGX / NVSwitch / NVLink GPU server preferred.",
+        deployment: "Separate deployment. Production must include model gateway, queues, priorities, quotas, cache, monitoring, and audit.",
+        suitableScale: "20-50 person R&D/business team; standard production scenario.",
+        expectedEffect: "More stable complex code understanding, code modification, and Agentic Coding. Suitable for 200K-context baseline sizing at 60K average tokens.",
+        recommendationReason: "For 20-50 person teams, 8xH200 is closer to formal production capacity for the quality and long-context advantages of DeepSeek V4 Flash.",
+        riskNotice: "Peak heavy-Agent workloads still need queuing; do not position 384K / 1M context as the default interactive experience."
+      },
+      D3: {
+        tierName: "D3: DeepSeek 50-100 Person R&D Center",
+        hardware: "Two 8xH200 sets, or 8xB200 / 8xB300 GPU servers; capacity is split by model replicas, context, and concurrency.",
+        totalVram: "16xH200 approx. 2.26TB; 8xB200 approx. 1.44TB; 8xB300 approx. 2.3TB",
+        cpu: "CoStrict VM: 16C. Each GPU node: recommended 64C-96C X86 CPU.",
+        memory: "CoStrict VM: 32GB. Each GPU node: 512GB-1TB.",
+        storage: "CoStrict VM: 512GB SSD. Each node: 4TB-8TB NVMe, with shared storage and log archival planned.",
+        network: "25GbE-100GbE; multi-node designs should include RDMA / IB capability and unified scheduling.",
+        deployment: "Multi-node separate deployment. The model gateway schedules by team, project, priority, and context length.",
+        suitableScale: "50-100 person R&D center; complex Agents, long context, and multi-team concurrency.",
+        expectedEffect: "Supports multi-team complex code understanding and heavy Agents; suitable when DeepSeek is the core coding-model route.",
+        recommendationReason: "Above 50 heavy users, a single H200 node is quickly consumed by long context and KV Cache, so dual-node or Blackwell-class capacity is needed.",
+        riskNotice: "Requires dedicated load testing, especially for 200K context, long outputs, queues, model quantization, and retrieval hit rate."
+      },
+      D4: {
+        tierName: "D4: DeepSeek 100+ Person Enterprise Platform",
+        hardware: "Multi-node H200 / B200 / B300, or GB200 / GB300-class rack solution; requires dedicated capacity design.",
+        totalVram: "Several TB to 20TB+, designed by model replicas, context, and peak concurrency.",
+        cpu: "Business services should be highly available; GPU cluster CPU follows full-system or rack-level design.",
+        memory: "Business and model services are layered; GPU nodes use 512GB-1TB+, with rack-level memory following vendor configuration.",
+        storage: "Local NVMe + shared storage + log archival + layered model cache.",
+        network: "100GbE / RDMA / IB, paired with cluster scheduling, monitoring, and audit.",
+        deployment: "Enterprise AI Infra with multi-tenant model gateway, queues, quotas, audit, monitoring, capacity governance, and disaster recovery.",
+        suitableScale: "100+ person enterprise R&D platform or group-level AI Infra.",
+        expectedEffect: "Can serve as an enterprise platform for complex code understanding, Agentic Coding, and long context, but SLA must be validated by dedicated load testing.",
+        recommendationReason: "The value of DeepSeek V4 Flash is complex coding and long context; above 100 people, sizing should be a platform-level GPU cluster, not a single server.",
+        riskNotice: "Budget, data center, network, scheduling, operations, and security governance are all in delivery scope; do not provide only a server list."
+      },
+      G1: {
+        tierName: "G1: GLM Small-team Production Baseline",
+        hardware: "8x H200 141GB HGX / DGX GPU server, approx. 1.13TB VRAM total.",
+        totalVram: "Approx. 1.13TB",
+        cpu: "CoStrict VM: 16C. GPU node: recommended 64C-96C X86 CPU.",
+        memory: "CoStrict VM: 32GB. GPU node: recommended 512GB.",
+        storage: "CoStrict VM: 512GB SSD. GPU node: 4TB NVMe baseline.",
+        network: "25GbE baseline; HGX / NVSwitch / NVLink preferred.",
+        deployment: "Separate deployment. Production must include model gateway, queues, context cache, audit, monitoring, and capacity dashboards.",
+        suitableScale: "Quality-first R&D/business teams up to 50 people; GLM production starting point.",
+        expectedEffect: "Complex code understanding, reasoning-heavy changes, and high-quality Agents can enter production. Sized from 200K context with 60K average tokens, while concurrency still needs context-length limits.",
+        recommendationReason: "GLM-5.1 should not use entry-level GPU tiers for production; small-team production should start at 8xH200.",
+        riskNotice: "Cost is clearly higher than entry-level model routes; peak heavy-Agent workloads need queues, rate limits, and task priorities."
+      },
+      G2: {
+        tierName: "G2: GLM 50+ Person Heavy Agent Tier",
+        hardware: "Two 8xH200 sets, or 8xB200 / 8xB300; prefer B300 when budget is sufficient.",
+        totalVram: "16xH200 approx. 2.26TB; 8xB200 approx. 1.44TB; 8xB300 approx. 2.3TB",
+        cpu: "CoStrict VM: 16C. Each GPU node: recommended 64C-96C X86 CPU.",
+        memory: "CoStrict VM: 32GB. Each node: 512GB-1TB.",
+        storage: "CoStrict VM: 512GB SSD. Each node: 4TB-8TB NVMe.",
+        network: "25GbE-100GbE; multi-node designs should include RDMA / IB.",
+        deployment: "Multi-node separate deployment. Isolate model replicas and KV capacity by team, with model gateway, quotas, audit, cache, and monitoring.",
+        suitableScale: "50-100 person R&D center; heavy Agents, complex reasoning, and critical project code understanding.",
+        expectedEffect: "Supports high-quality complex code Q&A, refactoring, and multi-step Agents; suitable when model capability is a core selling point.",
+        recommendationReason: "50+ person or heavy-Agent scenarios need multi-node H200 / B200 / B300 capacity, not low-end promises for 200K production experience.",
+        riskNotice: "Requires load testing of GLM throughput, KV Cache usage, quantization quality, and 200K-context strategy."
+      },
+      G3: {
+        tierName: "G3: GLM 100-300 Person Enterprise R&D Platform",
+        hardware: "Multi-node H200 / B200 / B300 cluster; key teams can use dedicated model replicas and background analysis can use separate queues.",
+        totalVram: "2TB-8TB+, designed by team, model replica, and Agent peak.",
+        cpu: "Business services should be highly available; each GPU node uses 64C-128C CPU or full-system configuration.",
+        memory: "Business services follow platform high availability; GPU nodes use 512GB-1TB+.",
+        storage: "Local NVMe + shared storage + model cache + audit log archival.",
+        network: "100GbE / RDMA / IB planning for multi-node scheduling and capacity governance.",
+        deployment: "Enterprise platform separate deployment with multi-tenant gateway, queues, priorities, quotas, monitoring, audit, cache, and disaster recovery.",
+        suitableScale: "100-300 person enterprise R&D platform; multi-team quality-first scenarios.",
+        expectedEffect: "Suitable for high-quality Agentic Coding, complex reasoning, and cross-project code understanding; supports team isolation and background batch processing.",
+        recommendationReason: "GLM-5.1 in enterprise scenarios should be planned as a quality-first platform where GPU cluster and governance capability are equally important.",
+        riskNotice: "Confirm budget, data center, scheduling, monitoring, security, audit, and operations capability."
+      },
+      G4: {
+        tierName: "G4: GLM Group-level AI Infra",
+        hardware: "GB200 / GB300 or equivalent AI Infra solution, deployed across multiple racks or clusters.",
+        totalVram: "20TB+ GPU memory, or rack-level capacity design.",
+        cpu: "Designed by rack or cluster architecture, with business services, scheduling services, and model services layered.",
+        memory: "Designed by vendor rack configuration and business high-availability requirements.",
+        storage: "Shared storage, model cache, log archival, backup, data governance, and regional disaster recovery are planned separately.",
+        network: "RDMA / IB / 100GbE+ cluster network with unified scheduling and multi-tenant governance.",
+        deployment: "Group-level AI Coding Factory covering metering, quotas, audit, monitoring, disaster recovery, security, and cross-region capacity governance.",
+        suitableScale: "300+ person group-level AI Infra or commercial AI Coding service.",
+        expectedEffect: "Supports group-level high-quality code understanding, complex Agents, background batch analysis, and multi-team shared platform.",
+        recommendationReason: "A group-level GLM-5.1 platform should move directly to GB200 / GB300 or equivalent AI Infra solutions.",
+        riskNotice: "Budget, liquid cooling, supply, compliance, security, operations, and model evaluation all need dedicated work."
+      }
+    };
+
+    const fastGptDefaultAssumptionsEn = {
+      routeNote: "FastGPT is planned with two node types by default: the Server node dynamically maps to the R&D team's entry/standard/production x86 sizing and runs FastGPT, Milvus, MongoDB, PostgreSQL, Redis, MinIO, and platform/data-layer services; inference nodes run vLLM/SGLang, the model gateway, Qwen3-Next-80B-A3B-Instruct-FP8, plus Embedding, rerank, and OCR small models. All GPUs inside an inference node use the same model. Capacity is simplified to roughly 10-20 LLM RPM per active Agent.",
+      fixedTags: ["Two node types", "Server node", "Inference node", "Qwen3-Next 80B", "10-20 RPM / Agent", "Embedding + rerank + OCR", "Same-model NVIDIA GPUs"],
+      platformVm: "The Server node dynamically follows the selected R&D x86 sizing tier and covers FastGPT, Milvus, MongoDB, PostgreSQL, Redis, MinIO, and system overhead.",
+      smallModels: "The three small models are planned together with FastGPT by default: Embedding, rerank, and OCR/document parsing. Reserve roughly 16-core CPU, 44GB memory, and 24GB VRAM at the starting point, running inside the inference node."
+    };
+
+    const fastGptTierEn = {
+      AG0: {
+        tierName: "AG0 Starter Agent Tier",
+        agentRange: "1-5 active Agents",
+        scenario: "Department-level knowledge base plus starter Agent production; suitable for a small number of high-value Agent applications.",
+        platformVm: fastGptServerSizing.low.en,
+        inferenceNode: "1 inference node: 4x RTX PRO 6000 96GB",
+        x86: "Inference node X86 base: recommended >=32-core CPU / 256GB memory / >=2TB NVMe/SSD; runs OS, NVIDIA driver, CUDA, vLLM/SGLang, model cache, gateway, queues, logs, and monitoring.",
+        gpu: "4x RTX PRO 6000 96GB.",
+        vram: "Approx. 384GB VRAM.",
+        llm: "1x Qwen3-Next-80B-A3B-Instruct-FP8 (LLM approx. 120GB VRAM).",
+        serving: "Single 80B inference service plus three small models on the same node. Configure model gateway, rate limits, queues, and context-length control.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run on the same inference node; reserve approx. 16C CPU / 44GB memory / 24GB VRAM.",
+        experience: "Supports starter Agent Q&A and knowledge-base workflows; 4x RTX PRO can host the 80B primary model plus three small models with basic KV and queue headroom.",
+        risk: "Peak headroom is limited for a single 80B replica; if multiple Agents run at high frequency at the same time, move to the next tier.",
+        expansion: "When Agent count doubles, add same-model GPUs within the inference-node specification or move to the next same-model 8-GPU inference node."
+      },
+      AG1: {
+        tierName: "AG1 Small-scale Agent Production Tier",
+        agentRange: "6-10 active Agents",
+        scenario: "Multiple department applications or a group of core Agents entering stable production.",
+        platformVm: fastGptServerSizing.mid.en,
+        inferenceNode: "1 inference node: 8x RTX PRO 6000 96GB",
+        x86: "Inference node X86 base: recommended >=48-64-core CPU / 512GB memory / >=4TB NVMe/SSD for two 80B capacity units or higher batch throughput.",
+        gpu: "8x RTX PRO 6000 96GB.",
+        vram: "Approx. 768GB VRAM.",
+        llm: "Approx. two 80B inference capacity units, primarily Qwen3-Next-80B-A3B-Instruct-FP8.",
+        serving: "The model gateway rate-limits by Agent application; separate online requests from batch jobs with queues.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run on the inference node, with quotas to avoid affecting 80B online inference.",
+        experience: "Suitable for small-scale production and multiple Agents running in parallel; regular peaks are deliverable.",
+        risk: "PCIe multi-GPU communication and batching strategy affect real throughput, so test with actual Agent workflows.",
+        expansion: "As Agent count grows, scale out to four 80B capacity units."
+      },
+      AG2: {
+        tierName: "AG2 Standard Agent Production Tier",
+        agentRange: "11-20 active Agents",
+        scenario: "Multiple enterprise knowledge-base Agents or business Agents used concurrently.",
+        platformVm: `${fastGptServerSizing.mid.en} Include monitoring, logs, backup, and capacity dashboards.`,
+        inferenceNode: "1 inference node: 8x H200 141GB",
+        x86: "Inference node X86 base: recommended >=64-core CPU / 512GB memory / >=4TB NVMe/SSD; HGX/DGX/NVL form factor preferred.",
+        gpu: "8x H200 141GB.",
+        vram: "Approx. 1.1TB VRAM.",
+        llm: "Approx. four 80B inference capacity units; deploy multiple 80B replicas or optimize throughput with continuous batching.",
+        serving: "vLLM/SGLang plus model gateway, queues, rate limits, context-length control, logs, and monitoring.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run on the inference node; isolate import/OCR and online Agent traffic through queues.",
+        experience: "Suitable for standard production and steady operation of multiple Agent applications.",
+        risk: "If every Agent uses long context and multi-round tool calls, actual throughput will be lower than pure Q&A estimates.",
+        expansion: "As Agent count doubles again, prioritize 8xH200/B300 or add a second node."
+      },
+      AG3: {
+        tierName: "AG3 Enterprise Agent Concurrency Tier",
+        agentRange: "21-40 active Agents",
+        scenario: "Multiple teams and business lines keep Agents online at the same time, requiring platform governance.",
+        platformVm: `${fastGptServerSizing.high.en} High availability, backup, and log archival should be confirmed as a project item.`,
+        inferenceNode: "1 inference node: 8x B300",
+        x86: "Inference node X86 base: recommended >=64-96-core CPU / 512GB-1TB memory / >=4TB NVMe/SSD; DGX/HGX full-system preferred.",
+        gpu: "8x B300.",
+        vram: "Approx. 2.1TB VRAM.",
+        llm: "Approx. eight 80B inference capacity units; route by Agent group, priority, and request type.",
+        serving: "Requires multi-tenant model gateway, quotas, queues, cache, monitoring, audit, and capacity dashboards.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run on the inference node, with gateway and queue governance for resource usage.",
+        experience: "More stable enterprise Agent concurrency, suitable for formal SLA scenarios.",
+        risk: "Higher requirements for data-center power, cooling, supply lead time, operations capability, and inference-framework version.",
+        expansion: "Continue growth by adding a second 8-GPU node."
+      },
+      AG4: {
+        tierName: "AG4 Multi-node Agent Platform Tier",
+        agentRange: "41-80 active Agents",
+        scenario: "Enterprise Agent platform/API Hub, with multiple business lines sharing model capacity.",
+        platformVm: `${fastGptServerSizing.high.en} Platform services should be highly available; database, vector database, file services, backup, and logs require dedicated design.`,
+        inferenceNode: "2 same-spec inference nodes: each 8x B300",
+        x86: "Each inference node X86 base: recommended >=64-96-core CPU / 512GB-1TB memory / >=4TB NVMe/SSD; also requires scheduling, monitoring, cluster network, and storage resources.",
+        gpu: "Each node 8x B300, 16x B300 total.",
+        vram: "Approx. 4.2TB VRAM.",
+        llm: "Approx. sixteen 80B inference capacity units; split capacity by business line, tenant, and priority.",
+        serving: "Scheduling, rate limiting, queuing, multi-tenancy, monitoring, logs, backup, and failover are mandatory.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run in the same-spec inference-node cluster, with separate queues for online Q&A, OCR import, and batch jobs.",
+        experience: "Platform-level capability, suitable for exposing multiple Agent application entries.",
+        risk: "Network, storage, monitoring, and operations investment are mandatory and should be planned together with GPU servers.",
+        expansion: "Continue scaling by 8-GPU nodes or upgrade to B300/GB300-class infrastructure."
+      },
+      AG5: {
+        tierName: "AG5 Large-scale Agent Platform Tier",
+        agentRange: "81-160 active Agents",
+        scenario: "Group-level Agent platform with multiple departments, tenants, and high-concurrency API sharing.",
+        platformVm: `${fastGptServerSizing.highScale.en} Platform, database, vector database, file services, model gateway, and monitoring should all be deployed with high availability.`,
+        inferenceNode: "4 same-spec inference nodes: each 8x B300",
+        x86: "Each inference node X86 base: recommended >=64-96-core CPU / 512GB-1TB memory / >=4TB NVMe/SSD; requires high-speed network and unified scheduling.",
+        gpu: "Each node 8x B300, 32x B300 total.",
+        vram: "Approx. 8.4TB VRAM.",
+        llm: "Approx. thirty-two 80B inference capacity units; requires capacity governance, metering, quotas, and failover.",
+        serving: "Multi-node model gateway + scheduling + queues + cache + audit + capacity dashboard.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run in the same-spec inference-node cluster, with online RAG, OCR import, and batch processing separated by queues.",
+        experience: "Supports a large-scale Agent platform, with experience highly dependent on routing, cache, and load governance.",
+        risk: "Budget, supply, data center, operations, security, and compliance all require dedicated work.",
+        expansion: "Continue expanding to GB300 NVL72 or a multi-rack solution."
+      },
+      AG6: {
+        tierName: "AG6 Ultra-large Agent Cluster Tier",
+        agentRange: "160+ active Agents",
+        scenario: "Group-level or commercial Agent cloud with ultra-large multi-tenant and API workloads.",
+        platformVm: `${fastGptServerSizing.highScale.en} Also design multi-region deployment, disaster recovery, metering, audit, and unified operations as platform engineering.`,
+        inferenceNode: "GB300 NVL72 same-spec inference rack",
+        x86: "Inference rack base: X86/CPU, memory, local NVMe, RDMA/high-speed network, shared storage, and monitoring are designed as a vendor rack solution.",
+        gpu: "GB300 NVL72 same-spec GPU.",
+        vram: "Approx. 20TB+ GPU memory.",
+        llm: "64+ 80B inference capacity units, or dedicated planning for larger models / mixed model deployment.",
+        serving: "Rack-level scheduling, queues, rate limits, quotas, audit, metering, cache, disaster recovery, and capacity governance.",
+        smallModels: "Embedding + rerank + OCR/document parsing small models run in the same-spec inference rack, with batch and online RAG governed by separate queues.",
+        experience: "Designed for group-level Agent Factory; requires dedicated capacity design.",
+        risk: "Budget, liquid cooling, supply chain, compliance, security, and operations requirements are high. Dedicated solution design is mandatory.",
+        expansion: "Scale out by rack or region."
+      }
+    };
+
+    const fastGptComponentCatalogEn = {
+      embedding: {
+        name: "Embedding Small Model",
+        role: "Converts knowledge-base document chunks into vectors, affecting recall scope and semantic matching quality.",
+        resource: "Part of the three-small-model bundle; baseline total with rerank and OCR is approx. 16C CPU / 44GB memory / 24GB VRAM."
+      },
+      rerank: {
+        name: "rerank Small Model",
+        role: "Re-sorts retrieved chunks to improve Agent answer relevance and stability.",
+        resource: "Part of the three-small-model bundle; recommended as a default for formal RAG/Agent production."
+      },
+      ocr: {
+        name: "OCR / Document Parsing Small Model",
+        role: "Handles images, scanned documents, complex layouts, and the document parsing pipeline.",
+        resource: "Part of the three-small-model bundle; for heavy document volume or many scanned files, isolate through queues and resource quotas inside the inference node."
+      }
+    };
+
+    function getProductProfile(product) {
+      return state.language === "en" ? productProfilesEn[product] : productProfiles[product];
+    }
+
+    function getCoStrictRuleView(rule) {
+      if (state.language !== "en") return rule;
+      const copy = coStrictTierEn[rule.id] || {};
+      return {
+        ...rule,
+        ...copy,
+        gpu: rule.gpu.replace(/×/g, "x").replace(/，或/g, ", or").replace(/多节点/g, "multi-node"),
+        costLevel: costLabelEn[rule.costLevel] || translateText(rule.costLevel),
+        estimatedCostRange: costRangeEn[rule.estimatedCostRange] || translateText(rule.estimatedCostRange),
+        productionReadiness: readinessEn[rule.productionReadiness] || translateText(rule.productionReadiness)
+      };
+    }
+
+    function getFastGptAssumptions() {
+      return state.language === "en" ? fastGptDefaultAssumptionsEn : fastGptDefaultAssumptions;
+    }
+
+    function getFastGptTierView(tier) {
+      if (state.language !== "en") return tier;
+      const copy = fastGptTierEn[tier.id] || {};
+      return {
+        ...tier,
+        ...copy,
+        rpmRange: tier.rpmRange,
+        budget: tier.budget.replace("，需专项设计", "; requires dedicated design")
+      };
+    }
+
+    function getFastGptTierViews() {
+      return fastGptTiers.map(getFastGptTierView);
+    }
+
+    function translateCoreText(value) {
+      const raw = String(value);
+      if (state.language === "zh") return raw;
+      if (englishText[raw]) return englishText[raw];
+
+      let translated = raw;
+      englishFragments.forEach(([source, target]) => {
+        translated = translated.split(source).join(target);
+      });
+
+      return translated
+        .replace(/(\d[\d,]*)\s*active Agents/g, "$1 active Agents")
+        .replace(/(\d+)\s*x 80B inference capacity/g, "$1 x 80B inference capacity units")
+        .replace(/(\d+)x80B/g, "$1 x 80B")
+        .replace(/\s+([,.;:])/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
+    function translateText(value) {
+      const raw = String(value);
+      if (!raw.trim()) return raw;
+      const leading = raw.match(/^\s*/)[0];
+      const trailing = raw.match(/\s*$/)[0];
+      return `${leading}${translateCoreText(raw.trim())}${trailing}`;
+    }
+
+    function localizeTextNodes(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parentName = node.parentElement ? node.parentElement.tagName : "";
+          if (["SCRIPT", "STYLE", "NOSCRIPT"].includes(parentName)) return NodeFilter.FILTER_REJECT;
+          if (node.parentElement && node.parentElement.closest("[data-no-translate]")) return NodeFilter.FILTER_REJECT;
+          return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        if (!node.zhText) node.zhText = node.nodeValue;
+        node.nodeValue = state.language === "zh" ? node.zhText : translateText(node.zhText);
+      });
+    }
+
+    function localizeAttributes() {
+      document.querySelectorAll("[aria-label], [title], [placeholder]").forEach(element => {
+        ["aria-label", "title", "placeholder"].forEach(attribute => {
+          if (!element.hasAttribute(attribute)) return;
+          const dataAttribute = `data-zh-${attribute}`;
+          if (!element.hasAttribute(dataAttribute)) {
+            element.setAttribute(dataAttribute, element.getAttribute(attribute));
+          }
+          const source = element.getAttribute(dataAttribute);
+          element.setAttribute(attribute, state.language === "zh" ? source : translateText(source));
+        });
+      });
+    }
+
+    function localizeFormValues() {
+      const costInput = document.getElementById("costInput");
+      if (!costInput) return;
+      if (!costInput.dataset.zhValue) costInput.dataset.zhValue = costInput.value;
+      costInput.value = state.language === "zh" ? costInput.dataset.zhValue : translateText(costInput.dataset.zhValue);
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
+      document.title = state.language === "zh" ? pageTitleZh : translateText(pageTitleZh);
+      document.querySelectorAll("[data-language]").forEach(button => {
+        const isActive = button.dataset.language === state.language;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+      localizeTextNodes(document.body);
+      localizeAttributes();
+      localizeFormValues();
+    }
+
+    function optionHtml(value, label) {
+      return `<option value="${value}">${escapeHtml(translateText(label))}</option>`;
+    }
+
+    function modelDisplayName(model) {
+      const labels = state.language === "en" ? modelLabelsEn : modelLabels;
+      return labels[model] || model;
+    }
+
+    function populateSelectors() {
+      if (!models.includes(state.model)) {
+        state.model = models[0];
+      }
+      selectors.model.innerHTML = models.map(model => optionHtml(model, modelDisplayName(model))).join("");
+      selectors.scale.innerHTML = scaleOptions.map(item => optionHtml(item.value, state.language === "en" ? scaleOptionsEn[item.value] : item.label)).join("");
+      selectors.model.value = state.model;
+      selectors.scale.value = state.scale;
+    }
+
+    function getScaleRank(scale) {
+      return scaleOptions.findIndex(item => item.value === scale);
+    }
+
+    function optionLabel(options, value) {
+      const option = options.find(item => item.value === value);
+      if (!option) return value;
+      return state.language === "en" && scaleOptionsEn[option.value] ? scaleOptionsEn[option.value] : option.label;
+    }
+
+    function findTier(model, id) {
+      return recommendationRules[model].tiers.find(item => item.id === id);
+    }
+
+    function boundedTier(order, index) {
+      return order[Math.max(0, Math.min(index, order.length - 1))];
+    }
+
+    function selectCoStrictRule() {
+      const scaleRank = getScaleRank(state.scale);
+
+      if (state.model === "DeepSeek V4 Flash") {
+        const order = ["D1", "D2", "D3", "D4"];
+        const baseByScale = [0, 1, 2, 3, 3];
+        const index = baseByScale[scaleRank];
+        return findTier(state.model, boundedTier(order, index));
+      }
+
+      if (state.model === "GLM-5.1") {
+        const order = ["G1", "G2", "G3", "G4"];
+        const baseByScale = [0, 0, 1, 2, 3];
+        const index = baseByScale[scaleRank];
+        return findTier(state.model, boundedTier(order, index));
+      }
+    }
+
+    function getStatusClass(readiness) {
+      if (readiness.includes("Strategic") || readiness.includes("Platform")) return "strategy";
+      if (readiness.includes("Risk") || readiness.includes("Conflict")) return "risk";
+      if (readiness.includes("POC") || readiness.includes("Not recommended")) return "poc";
+      if (readiness.includes("战略") || readiness.includes("平台")) return "strategy";
+      if (readiness.includes("高风险") || readiness.includes("冲突")) return "risk";
+      if (readiness.includes("POC") || readiness.includes("不建议")) return "poc";
+      return "production";
+    }
+
+    function productScaleLabel() {
+      const scale = scaleOptions.find(item => item.value === state.scale);
+      return state.language === "en" && scaleOptionsEn[scale.value] ? scaleOptionsEn[scale.value] : scale.label;
+    }
+
+    function renderTags(rule) {
+      const tags = [
+        { text: state.product, cls: "" },
+        { text: modelDisplayName(state.model), cls: "" },
+        { text: productScaleLabel(), cls: "" },
+        { text: state.language === "en" ? "Standard Production Basis" : "标准生产口径", cls: "" },
+        { text: rule.productionReadiness, cls: getStatusClass(rule.productionReadiness) }
+      ];
+      document.getElementById("statusTags").innerHTML = tags.map(tag => `<span class="tag ${tag.cls}">${tag.text}</span>`).join("");
+    }
+
+    function renderModelEffect() {
+      const effect = (state.language === "en" ? modelEffectsEn : modelEffects)[state.model];
+      const items = [
+        [state.language === "en" ? "Code Understanding" : "代码理解能力", effect.codeUnderstanding],
+        [state.language === "en" ? "Code Generation / Modification" : "代码生成 / 修改能力", effect.codeGeneration],
+        [state.language === "en" ? "Agentic Coding Capability" : "Agentic Coding 能力", effect.agenticCoding],
+        [state.language === "en" ? "Long-context Capability" : "长上下文能力", effect.longContext],
+        [state.language === "en" ? "Concurrency" : "并发能力", effect.concurrency],
+        [state.language === "en" ? "Cost Sensitivity" : "成本敏感度", effect.costSensitivity],
+        [state.language === "en" ? "Recommended Scenario" : "推荐使用场景", effect.recommendedUse],
+        [state.language === "en" ? "Risk Boundary" : "风险边界", effect.riskBoundary]
+      ];
+      document.getElementById("modelEffect").innerHTML = items.map(item => `
+        <div class="effect-item">
+          <b>${item[0]}</b>
+          <span>${item[1]}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderCompareTable() {
+      const rowsData = state.language === "en" ? compareRowsEn : compareRows;
+      const header = `
+        <tr>
+          <th>${state.language === "en" ? "Metric" : "指标"}</th>
+          <th>${modelDisplayName("DeepSeek V4 Flash")}</th>
+          <th>${modelDisplayName("GLM-5.1")}</th>
+        </tr>
+      `;
+      const rows = rowsData.map(row => `
+        <tr>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+          <td>${row[2]}</td>
+        </tr>
+      `).join("");
+      document.getElementById("compareTable").innerHTML = `<thead>${header}</thead><tbody>${rows}</tbody>`;
+    }
+
+    function renderSources() {
+      document.getElementById("sourceList").innerHTML = sourceLinks.map(item => (
+        `<li><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.label}</a></li>`
+      )).join("");
+    }
+
+    function renderDeliveryWarning(rule) {
+      const warning = document.getElementById("deliveryWarning");
+      const isHardMismatch =
+        rule.productionReadiness.includes("不建议") ||
+        rule.productionReadiness.includes("高风险") ||
+        rule.productionReadiness.includes("Not recommended") ||
+        rule.productionReadiness.includes("Risk");
+
+      if (isHardMismatch) {
+        warning.innerHTML = `<div class="empty-warning">当前组合不建议作为正式生产交付。CoStrict 生产选型需按 H200 / B200 / B300 等大模型推理容量规划，不能按小模型或低配硬件估算。</div>`;
+        return;
+      }
+
+      warning.innerHTML = "";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function listItem(label, value) {
+      const separator = state.language === "en" ? ": " : "：";
+      return `<li><b>${escapeHtml(label)}${separator}</b>${escapeHtml(value)}</li>`;
+    }
+
+    function groupItem(label) {
+      return `<li class="resource-group">${escapeHtml(label)}</li>`;
+    }
+
+    function modelNodeSpec(value) {
+      const parts = String(value).split("；").map(part => part.trim()).filter(Boolean);
+      const gpuParts = parts.filter(part =>
+        part.includes("GPU") ||
+        part.includes("推理节点") ||
+        part.includes("每节点") ||
+        part.includes("每个") ||
+        part.includes("机架级")
+      );
+      return gpuParts.length ? gpuParts.join("；") : value;
+    }
+
+    function renderHardwareResources(rule, profile) {
+      document.getElementById("platformServerTitle").textContent = profile.platformServerTitle;
+      document.getElementById("modelServerTitle").textContent = profile.modelServerTitle;
+      const labels = state.language === "en"
+        ? {
+            memory: "Memory",
+            storage: "Storage",
+            purpose: "Purpose",
+            gpuGroup: "GPU Resources (cards / total VRAM)",
+            gpuCount: "GPU Model and Count",
+            totalVram: "Total VRAM",
+            hardware: "Hardware Form Factor",
+            baseGroup: "GPU Inference Node: X86 Server Base",
+            recommendedCpu: "Recommended CPU",
+            network: "Network"
+          }
+        : {
+            memory: "内存",
+            storage: "存储",
+            purpose: "用途",
+            gpuGroup: "GPU资源（显卡 / 总显存）",
+            gpuCount: "GPU 型号与数量",
+            totalVram: "总显存",
+            hardware: "硬件形态",
+            baseGroup: "GPU推理节点：X86服务器底座",
+            recommendedCpu: "推荐 CPU",
+            network: "网络"
+          };
+      document.getElementById("platformServerList").innerHTML = [
+        listItem("CPU", profile.platformServer.cpu),
+        listItem(labels.memory, profile.platformServer.memory),
+        listItem(labels.storage, profile.platformServer.storage),
+        listItem(labels.purpose, profile.platformServer.role)
+      ].join("");
+      document.getElementById("modelServerList").innerHTML = [
+        groupItem(labels.gpuGroup),
+        listItem(labels.gpuCount, rule.gpu),
+        listItem(labels.totalVram, rule.totalVram),
+        listItem(labels.hardware, rule.hardware),
+        groupItem(labels.baseGroup),
+        listItem(labels.recommendedCpu, modelNodeSpec(rule.cpu)),
+        listItem(labels.memory, modelNodeSpec(rule.memory)),
+        listItem(labels.storage, modelNodeSpec(rule.storage)),
+        listItem(labels.network, rule.network)
+      ].join("");
+    }
+
+    function getContextSizing(rule) {
+      if (rule.productionReadiness.includes("POC") || rule.productionReadiness.includes("高风险") || rule.productionReadiness.includes("Risk")) {
+        return state.language === "en"
+          ? "200K baseline capability validation; sized at 60K average tokens per active request, with no production-concurrency commitment"
+          : "200K 起步能力验证；平均 60K / 活跃请求测算，不承诺生产并发";
+      }
+      if (rule.productionReadiness.includes("战略") || rule.productionReadiness.includes("Strategic")) {
+        return state.language === "en"
+          ? "200K baseline; sized at 60K average tokens per active request, with multi-node expansion based on load testing"
+          : "200K 起步；平均 60K / 活跃请求测算，多节点按压测扩容";
+      }
+      return state.language === "en"
+        ? "200K baseline; sized at 60K average tokens per active request, with peak load governed by queues"
+        : "200K 起步；平均 60K / 活跃请求测算，峰值需队列治理";
+    }
+
+    function buildSelectionImpact(rule) {
+      const scale = optionLabel(scaleOptions, state.scale);
+      if (state.language === "en") {
+        return [
+          `Current selection "${modelDisplayName(state.model)} / ${scale}" maps to ${rule.tierName}.`,
+          "Capacity is planned for standard production delivery; low-end validation and cost compression are not default options on this page.",
+          "The default sizing uses an average of 60K tokens per active request, with 200K peak tasks governed through the model gateway, queues, rate limits, and capacity dashboards."
+        ].join(" ");
+      }
+      const parts = [`当前按「${modelDisplayName(state.model)} / ${scale}」映射到 ${rule.tierName}。`];
+      parts.push("容量默认按标准生产交付口径规划，低配验证和压缩成本不作为本页默认选项。");
+      parts.push("默认按平均 60K tokens / 活跃请求测算，200K 峰值任务通过模型网关、队列、限流和容量看板治理。");
+
+      return parts.join(" ");
+    }
+
+    function toPositiveNumber(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+    }
+
+    function toAgentCount(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.max(1, Math.ceil(parsed)) : 1;
+    }
+
+    function selectFastGptTier() {
+      const activeAgents = toAgentCount(fastGptState.activeAgents);
+      const selectedIndex = fastGptTiers.findIndex(tier => activeAgents <= tier.agentCeil);
+      return {
+        tier: fastGptTiers[selectedIndex === -1 ? fastGptTiers.length - 1 : selectedIndex],
+        selectedIndex: selectedIndex === -1 ? fastGptTiers.length - 1 : selectedIndex,
+        activeAgents
+      };
+    }
+
+    function getFastGptComponents() {
+      const keys = ["embedding", "rerank", "ocr"];
+      const catalog = state.language === "en" ? fastGptComponentCatalogEn : fastGptComponentCatalog;
+      return keys.map(key => catalog[key]);
+    }
+
+    function buildFastAgentSummary(activeAgents) {
+      return state.language === "en"
+        ? `${activeAgents.toLocaleString()} active Agent${activeAgents === 1 ? "" : "s"}`
+        : `${activeAgents.toLocaleString()} 个活跃 Agent`;
+    }
+
+    function getFastGptRpm(activeAgents) {
+      const low = activeAgents * fastGptDefaultAssumptions.perAgentRpmLow;
+      const high = activeAgents * fastGptDefaultAssumptions.perAgentRpmHigh;
+      return {
+        low,
+        high,
+        label: `${low.toLocaleString()}-${high.toLocaleString()} LLM RPM`
+      };
+    }
+
+    function getFastGptCapacityLabel(tier) {
+      return state.language === "en"
+        ? `${tier.capacityUnits} x 80B inference capacity unit${tier.capacityUnits === 1 ? "" : "s"}`
+        : `${tier.capacityUnits} 套 80B 推理容量`;
+    }
+
+    function extractFirstMatch(text, patterns) {
+      for (const pattern of patterns) {
+        const match = text.match(pattern);
+        if (match) return match[1].trim();
+      }
+      return "";
+    }
+
+    function buildFastGptServerSpec(platformVm) {
+      const isEn = state.language === "en";
+      const spec = extractFirstMatch(platformVm, [/^([^:：.。]+)[:：]/]) ||
+        (isEn ? "FastGPT Server Node" : "FastGPT Server 节点");
+      const node = extractFirstMatch(platformVm, isEn
+        ? [/:\s*([^,.;]+node[^,.;]*)/i, /(3-node|single node)/i]
+        : [/(单节点|三节点)/, /按(三节点)/]);
+      const capacity = extractFirstMatch(platformVm, isEn
+        ? [/for approx\.?\s*([^;.]*)/i, /Beyond\s*([^,.;]+(?:,\s*[^,.;]+)*)/i]
+        : [/适用约([^；。]+)/, /超过\s*([^时。]+)时/]);
+      const total = extractFirstMatch(platformVm, isEn
+        ? [/total\s*([\s\S]*?storage)(?=[,;.]?\s*with|[;.])/i, /3-node\s*([\s\S]*?storage)\s*plan/i]
+        : [/总计\s*([\s\S]*?存储)(?=[，,]\s*每节点|[。；])/, /三节点\s*([\s\S]*?存储)规划/]);
+      const perNode = extractFirstMatch(platformVm, isEn
+        ? [/with\s*([^.;]+storage)\s*recommended per node/i]
+        : [/每节点建议\s*([^。；]+存储)/]);
+      const extra = platformVm
+        .replace(/^([^:：.。]+)[:：]\s*/, "")
+        .replace(/^(单节点|三节点|single node|3 nodes),?\s*/i, "")
+        .replace(/适用约[^；。]+[；。]\s*/g, "")
+        .replace(/for approx\.?\s*[^;.]+[;.]\s*/ig, "")
+        .replace(/总计\s*[^。；]+存储[。；,，]?\s*/g, "")
+        .replace(/total\s*[^.;]+storage[.;,]?\s*/ig, "")
+        .replace(/每节点建议\s*[^。；]+存储[。；,，]?\s*/g, "")
+        .replace(/with\s*[^.;]+storage\s*recommended per node[.;,]?\s*/ig, "")
+        .replace(/^[，,；;。\s]+/, "")
+        .trim();
+
+      const metricLabels = isEn
+        ? { node: "Node Plan", capacity: "Capacity Scope", total: "Total x86 Resources", perNode: "Per-Node Recommendation" }
+        : { node: "节点规划", capacity: "适用规模", total: "总 x86 资源", perNode: "单节点建议" };
+      const metrics = [
+        node && { label: metricLabels.node, value: node },
+        capacity && { label: metricLabels.capacity, value: capacity },
+        total && { label: metricLabels.total, value: total },
+        perNode && { label: metricLabels.perNode, value: perNode }
+      ].filter(Boolean);
+
+      return { spec, metrics, extra };
+    }
+
+    function buildFastGptRecommendation() {
+      const { tier: selectedTier, selectedIndex, activeAgents } = selectFastGptTier();
+      const tier = getFastGptTierView(selectedTier);
+      const assumptions = getFastGptAssumptions();
+      const rpm = getFastGptRpm(activeAgents);
+      const capacityLabel = getFastGptCapacityLabel(tier);
+      const serverSpec = buildFastGptServerSpec(tier.platformVm);
+      const purchaseCards = state.language === "en"
+        ? [
+            {
+              kind: "required",
+              title: "FastGPT Server Node",
+              badge: "Required",
+              spec: serverSpec.spec,
+              metrics: serverSpec.metrics,
+              items: [
+                "Runs FastGPT platform services, application orchestration, knowledge base, database/vector database, and file services.",
+                serverSpec.extra,
+                "Reserve knowledge-base storage at roughly 3x document volume; expand documents, temporary files, logs, and backups based on actual data volume.",
+                "Deploy separately from inference nodes. The Server node does not run local LLM or small-model inference."
+              ].filter(Boolean),
+              note: "Node role: FastGPT backend application service."
+            },
+            {
+              kind: "required",
+              title: "FastGPT Inference Node",
+              badge: capacityLabel,
+              spec: tier.inferenceNode,
+              items: [
+                { type: "group", label: "GPU Resources (cards / total VRAM)" },
+                { label: "GPU Model and Count", value: tier.gpu },
+                { label: "Total VRAM", value: tier.vram },
+                { label: "Primary LLM", value: tier.llm },
+                { label: "Small Models", value: tier.smallModels },
+                { label: "Inference Framework", value: tier.serving },
+                { type: "group", label: "GPU Inference Node: X86 Server Base" },
+                { label: "Recommended CPU / Memory / Storage", value: tier.x86 },
+                `Current estimated total throughput: ${rpm.label}`
+              ],
+              note: "Node composition: X86 base + same-model GPUs + LLM + small models + inference framework."
+            }
+          ]
+        : [
+            {
+              kind: "required",
+              title: "FastGPT Server 节点",
+              badge: "必备",
+              spec: serverSpec.spec,
+              metrics: serverSpec.metrics,
+              items: [
+                "承载 FastGPT 平台服务、应用编排、知识库、数据库/向量库、文件服务。",
+                serverSpec.extra,
+                "知识库存储按文档体积约3×预留，文档、临时文件、日志和备份需按实际数据量扩容。",
+                "与推理节点分离部署，Server 节点不承载本地大模型和小模型推理。"
+              ].filter(Boolean),
+              note: "节点角色：FastGPT 后台应用服务。"
+            },
+            {
+              kind: "required",
+              title: "FastGPT 推理节点",
+              badge: capacityLabel,
+              spec: tier.inferenceNode,
+              items: [
+                { type: "group", label: "GPU资源（显卡 / 总显存）" },
+                { label: "GPU 型号与数量", value: tier.gpu },
+                { label: "总显存", value: tier.vram },
+                { label: "主大模型", value: tier.llm },
+                { label: "小模型", value: tier.smallModels },
+                { label: "推理框架", value: tier.serving },
+                { type: "group", label: "GPU推理节点：X86服务器底座" },
+                { label: "推荐 CPU / 内存 / 存储", value: tier.x86 },
+                `当前估算总吞吐：${rpm.label}`
+              ],
+              note: "节点组成：X86 底座 + 同规格 GPU + 大模型 + 小模型 + 推理框架。"
+            }
+          ];
+
+      const tags = [
+        { text: "FastGPT", cls: "" },
+        { text: tier.id, cls: selectedIndex >= 4 ? "strategy" : "production" },
+        { text: buildFastAgentSummary(activeAgents), cls: "" },
+        { text: rpm.label, cls: "strategy" },
+        ...assumptions.fixedTags.map(text => ({ text, cls: "" }))
+      ];
+
+      const layers = state.language === "en"
+        ? [
+            {
+              layer: "platform",
+              title: "Server Node: FastGPT Backend Application",
+              body: `${tier.platformVm} This node runs application orchestration, knowledge base, database/vector database, and file services. It does not run local LLM or small-model inference.`
+            },
+            {
+              layer: "small",
+              title: "Inference Node: Three Small Models",
+              body: `${assumptions.smallModels} These small models run inside the inference node by default and are included in the same inference-node resource plan.`
+            },
+            {
+              layer: "large",
+              title: "Inference Node: Qwen3-Next 80B",
+              body: `${tier.llm} Current plan uses ${capacityLabel}. The inference node uses one GPU model: ${tier.gpu} ${tier.vram} Capacity is simplified to 10-20 LLM RPM per Agent.`
+            }
+          ]
+        : [
+            {
+              layer: "platform",
+              title: "Server 节点：FastGPT 后台应用",
+              body: `${tier.platformVm} 该节点承载应用编排、知识库、数据库/向量库和文件服务，不承载本地大模型或小模型推理。`
+            },
+            {
+              layer: "small",
+              title: "推理节点：三类小模型",
+              body: `${fastGptDefaultAssumptions.smallModels} 小模型默认跑在推理节点里，纳入同一推理节点资源规划。`
+            },
+            {
+              layer: "large",
+              title: "推理节点：Qwen3-Next 80B",
+              body: `${tier.llm} 当前按 ${capacityLabel} 规划，推理节点使用同一种 GPU：${tier.gpu}，${tier.vram}。容量估算简化为每个 Agent 10-20 LLM RPM。`
+            }
+          ];
+
+      const resourceList = state.language === "en"
+        ? [
+            { type: "group", label: "Agent Throughput Anchor" },
+            { label: "Current Input", value: buildFastAgentSummary(activeAgents) },
+            { label: "Per-Agent Request Assumption", value: "2-5 user requests/min; each request triggers 3-5 LLM calls; capacity is simplified to 10-20 LLM RPM / Agent." },
+            { label: "Total LLM RPM", value: rpm.label },
+            { label: "Recommended Tier", value: `${tier.tierName}; ${tier.agentRange}` },
+            { label: "80B Capacity Units", value: capacityLabel },
+            { type: "group", label: "Hardware Resources" },
+            { label: "Server Node", value: tier.platformVm },
+            { label: "Inference Node Spec", value: tier.inferenceNode },
+            { label: "Inference Node X86 Base", value: tier.x86 },
+            { label: "Inference Node GPU", value: `${tier.gpu} ${tier.vram}` },
+            { label: "Inference Node Models", value: `${tier.llm} ${tier.smallModels}` },
+            { type: "group", label: "Delivery Basis" },
+            { label: "Expected Experience", value: tier.experience },
+            { label: "Risk Boundary", value: tier.risk },
+            { label: "Expansion Advice", value: tier.expansion }
+          ]
+        : [
+            { type: "group", label: "Agent 吞吐锚点" },
+            { label: "当前输入", value: buildFastAgentSummary(activeAgents) },
+            { label: "每 Agent 请求假设", value: "2-5 次用户请求/分钟；每次请求触发 3-5 次大模型调用；容量估算简化为 10-20 LLM RPM / Agent。" },
+            { label: "总 LLM RPM", value: rpm.label },
+            { label: "推荐档位", value: `${tier.tierName}；${tier.agentRange}` },
+            { label: "80B 容量单元", value: capacityLabel },
+            { type: "group", label: "硬件资源" },
+            { label: "Server 节点", value: tier.platformVm },
+            { label: "推理节点规格", value: tier.inferenceNode },
+            { label: "推理节点 X86底座", value: tier.x86 },
+            { label: "推理节点 GPU", value: `${tier.gpu} ${tier.vram}` },
+            { label: "推理节点模型", value: `${tier.llm} ${tier.smallModels}` },
+            { type: "group", label: "交付口径" },
+            { label: "预期体验", value: tier.experience },
+            { label: "风险边界", value: tier.risk },
+            { label: "扩展建议", value: tier.expansion }
+          ];
+
+      const checklist = state.language === "en"
+        ? [
+            "Confirm active Agent count, peak concurrency, and business hours before launch.",
+            "Estimate each Agent at 2-5 requests per minute, with each request triggering 3-5 LLM calls.",
+            `Current total throughput is sized at ${rpm.label}; if the real tool-call chain is longer, move up a tier.`,
+            "Resources are planned as two node types: Server node and inference node.",
+            "The primary model baseline is Qwen3-Next-80B-A3B-Instruct-FP8, with NVIDIA GPUs by default for local deployment.",
+            "Embedding, rerank, and OCR small models run inside the inference node by default.",
+            "All GPUs inside an inference node use the same model; if capacity is insufficient, move up a tier or add same-spec inference nodes.",
+            "Knowledge-base document volume, OCR ratio, single-file size, batch import window, and log/backup retention must be included in capacity sizing.",
+            "Run load tests with real Agent workflows, context length, output length, and peak concurrency before launch."
+          ]
+        : [
+            "活跃 Agent 数量、峰值并发和业务时段需在上线前确认。",
+            "每个 Agent 的请求频率按 2-5 次/分钟估算，每次请求按 3-5 次大模型调用估算。",
+            `当前总吞吐按 ${rpm.label} 估算；如果实际工具调用链更长，需要上调档位。`,
+            "资源按两类节点规划：Server 节点和推理节点。",
+            "主模型固定按 Qwen3-Next-80B-A3B-Instruct-FP8 起步，本地 GPU 默认 NVIDIA。",
+            "Embedding、rerank、OCR 三类小模型默认跑在推理节点里。",
+            "推理节点内所有显卡使用同一种型号；容量不足时升档或增加同规格推理节点。",
+            "知识库文档量、OCR 比例、单文件大小、批量导入窗口、日志/备份保留周期需纳入容量估算。",
+            "上线前使用真实 Agent 工作流、上下文长度、输出长度和峰值并发做压测。"
+          ];
+
+      const boundary = state.language === "en"
+        ? [
+            `Current sizing uses ${buildFastAgentSummary(activeAgents)} with total throughput around ${rpm.label}.`,
+            "This is a capacity model: when Agent count doubles, total RPM doubles, and LLM GPU capacity doubles linearly by 80B inference capacity units.",
+            "The primary model, small models, GPU route, and deployment pattern are default assumptions. Delivery resources are expressed as Server nodes and inference nodes.",
+            "Final specifications still need confirmation against real Agent flows, context length, output length, retrieval hit rate, model precision, inference framework, and load-test results.",
+            tier.risk
+          ].join(" ")
+        : [
+            `当前按 ${buildFastAgentSummary(activeAgents)} 估算，总吞吐约 ${rpm.label}。`,
+            "这是容量估算模型：Agent 数量翻倍，总 RPM 翻倍，大模型 GPU 容量也按80B推理容量单元线性翻倍。",
+            "主模型、小模型、GPU路线和部署方式均为默认口径；交付资源按 Server 节点和推理节点两类表达。",
+            "最终规格仍需结合真实 Agent 链路、上下文长度、输出长度、检索命中率、模型精度、推理框架和压测结果确认。",
+            tier.risk
+          ].join(" ");
+
+      return {
+        title: state.language === "en" ? `${tier.tierName}: FastGPT Agent Hardware Plan` : `${tier.tierName}：FastGPT Agent 硬件方案`,
+        subtitle: state.language === "en"
+          ? `Current input is ${buildFastAgentSummary(activeAgents)}. At 10-20 LLM RPM per Agent, total throughput is about ${rpm.label}; recommended tier is ${tier.id}. ${tier.scenario}`
+          : `当前输入为 ${buildFastAgentSummary(activeAgents)}，按每 Agent 10-20 LLM RPM 估算，总吞吐约 ${rpm.label}，推荐 ${tier.id}。${tier.scenario}`,
+        routeNote: assumptions.routeNote,
+        costLevel: tier.budget,
+        costCaption: state.language === "en" ? "Budget range is an indicative estimate; final pricing depends on supplier quote" : "预算区间为参考估算，最终以供应商报价为准",
+        platformMetric: buildFastAgentSummary(activeAgents),
+        smallMetric: rpm.label,
+        llmMetric: tier.inferenceNode,
+        readiness: state.language === "en" ? `${tier.gpu} ${tier.vram}` : `${tier.gpu}；${tier.vram}`,
+        purchaseHint: state.language === "en" ? `Current tier: ${tier.id}; includes ${purchaseCards.length} resource types` : `当前命中 ${tier.id}；包含 ${purchaseCards.length} 类资源`,
+        purchaseCards,
+        tags,
+        layers,
+        components: getFastGptComponents(),
+        resourceList,
+        checklist,
+        boundary,
+        selectedIndex
+      };
+    }
+
+    function renderFastTierLadder(selectedIndex) {
+      const ladder = document.getElementById("fastTierLadder");
+      const tiers = getFastGptTierViews();
+      const tierLabels = state.language === "en"
+        ? { capacity: "Capacity", gpu: "GPU", budget: "Budget", separator: "; " }
+        : { capacity: "容量", gpu: "GPU", budget: "预算", separator: "；" };
+      ladder.innerHTML = tiers.map((tier, index) => `
+        <button type="button" class="tier-ladder-card ${index === selectedIndex ? "active" : ""}" data-fast-tier="${index}">
+          <b>${escapeHtml(tier.id)} ${escapeHtml(tier.tierName.replace(/^AG\d+\s*/, ""))}</b>
+          <span>${escapeHtml(tier.agentRange)}${tierLabels.separator}${escapeHtml(tier.rpmRange)}</span>
+          <span style="margin-top: 7px;"><strong>${tierLabels.capacity}: </strong>${escapeHtml(getFastGptCapacityLabel(tier))}</span>
+          <span><strong>${tierLabels.gpu}: </strong>${escapeHtml(tier.gpu)}</span>
+          <span><strong>${tierLabels.budget}: </strong>${escapeHtml(tier.budget)}</span>
+        </button>
+      `).join("");
+      ladder.querySelectorAll("[data-fast-tier]").forEach(button => {
+        button.addEventListener("click", () => {
+          const tier = fastGptTiers[Number(button.dataset.fastTier)];
+          Object.assign(fastGptState, tier.preset);
+          syncFastGptControls();
+          renderFastGpt();
+          applyLanguage();
+        });
+      });
+    }
+
+    function renderPurchaseItem(item) {
+      if (typeof item === "string") {
+        return `<li>${escapeHtml(item)}</li>`;
+      }
+      if (item.type === "group") {
+        return groupItem(item.label);
+      }
+      return listItem(item.label, item.value);
+    }
+
+    function renderPurchaseMetrics(metrics = []) {
+      if (!metrics.length) return "";
+      return `<div class="purchase-metrics">${metrics.map(metric => `
+        <div class="purchase-metric">
+          <b>${escapeHtml(metric.label)}</b>
+          <span>${escapeHtml(metric.value)}</span>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    function renderFastGpt() {
+      const rec = buildFastGptRecommendation();
+
+      document.getElementById("fastRouteNote").textContent = rec.routeNote;
+      document.getElementById("fastTitle").textContent = rec.title;
+      document.getElementById("fastSubtitle").textContent = rec.subtitle;
+      document.getElementById("fastCostLevel").textContent = rec.costLevel;
+      document.getElementById("fastCostCaption").textContent = rec.costCaption;
+      document.getElementById("fastPlatformMetric").textContent = rec.platformMetric;
+      document.getElementById("fastSmallMetric").textContent = rec.smallMetric;
+      document.getElementById("fastLlmMetric").textContent = rec.llmMetric;
+      document.getElementById("fastReadinessMetric").textContent = rec.readiness;
+      document.getElementById("fastTags").innerHTML = rec.tags.map(tag => `<span class="tag ${tag.cls}">${escapeHtml(tag.text)}</span>`).join("");
+      document.getElementById("fastPurchaseHint").textContent = rec.purchaseHint;
+      renderFastTierLadder(rec.selectedIndex);
+      document.getElementById("fastPurchaseGrid").innerHTML = rec.purchaseCards.map(card => `
+        <article class="purchase-card ${escapeHtml(card.kind)}">
+          <div class="purchase-head">
+            <h4>${escapeHtml(card.title)}</h4>
+            <span class="purchase-badge">${escapeHtml(card.badge)}</span>
+          </div>
+          <div class="purchase-spec ${card.metrics?.length ? "compact" : ""}">${escapeHtml(card.spec)}</div>
+          ${renderPurchaseMetrics(card.metrics)}
+          <ul class="purchase-items">
+            ${card.items.map(renderPurchaseItem).join("")}
+          </ul>
+          <p class="purchase-note">${escapeHtml(card.note)}</p>
+        </article>
+      `).join("");
+      document.getElementById("fastLayerGrid").innerHTML = rec.layers.map(layer => `
+        <article class="fast-layer-card" data-layer="${escapeHtml(layer.layer)}">
+          <h3>${escapeHtml(layer.title)}</h3>
+          <p>${escapeHtml(layer.body)}</p>
+        </article>
+      `).join("");
+      document.getElementById("fastComponents").innerHTML = rec.components.map(component => `
+        <article class="fast-component-card">
+          <h4>${escapeHtml(component.name)}</h4>
+          <p><b>作用：</b>${escapeHtml(component.role)}<br><b>资源：</b>${escapeHtml(component.resource)}</p>
+        </article>
+      `).join("");
+      document.getElementById("fastResourceList").innerHTML = rec.resourceList.map(item => (
+        item.type === "group" ? groupItem(item.label) : listItem(item.label, item.value)
+      )).join("");
+      document.getElementById("fastChecklist").innerHTML = rec.checklist.map(item => `<li>${escapeHtml(item)}</li>`).join("");
+      document.getElementById("fastBoundary").textContent = rec.boundary;
+    }
+
+    function renderResult() {
+      const selectedRule = selectCoStrictRule();
+      const rule = getCoStrictRuleView(selectedRule);
+      const profile = getProductProfile("CoStrict");
+
+      document.getElementById("routeNote").textContent = profile.routeNote;
+      document.getElementById("tierName").textContent = rule.tierName;
+      document.getElementById("gpuSummary").textContent = rule.gpu;
+      document.getElementById("vramSummary").textContent = rule.totalVram;
+      document.getElementById("scaleSummary").textContent = rule.suitableScale;
+      document.getElementById("readinessSummary").textContent = rule.productionReadiness;
+      document.getElementById("contextSummary").textContent = getContextSizing(rule);
+      document.getElementById("selectionImpact").textContent = buildSelectionImpact(rule);
+      renderHardwareResources(rule, profile);
+      document.getElementById("deployment").textContent = rule.deployment;
+      const costInput = document.getElementById("costInput");
+      costInput.dataset.zhValue = rule.estimatedCostRange;
+      costInput.value = rule.estimatedCostRange;
+      document.getElementById("reason").textContent = rule.recommendationReason;
+      document.getElementById("expectedEffect").textContent = rule.expectedEffect;
+      document.getElementById("riskNotice").textContent = rule.riskNotice;
+
+      renderTags(rule);
+      renderModelEffect();
+      renderDeliveryWarning(rule);
+    }
+
+    function updateScaleLabelsForProduct() {
+      selectors.scale.innerHTML = scaleOptions.map(item => optionHtml(item.value, state.language === "en" ? scaleOptionsEn[item.value] : item.label)).join("");
+      selectors.scale.value = state.scale;
+    }
+
+    function renderProductView() {
+      const isFastGpt = state.product === "FastGPT";
+      document.getElementById("costrictView").classList.toggle("hidden-view", isFastGpt);
+      document.getElementById("fastgptView").classList.toggle("hidden-view", !isFastGpt);
+      if (isFastGpt) {
+        renderFastGpt();
+      } else {
+        renderResult();
+      }
+    }
+
+    function syncFastGptControls() {
+      Object.entries(fastSelectors).forEach(([key, element]) => {
+        element.value = fastGptState[key];
+      });
+    }
+
+    function renderAll() {
+      populateSelectors();
+      updateScaleLabelsForProduct();
+      renderCompareTable();
+      renderSources();
+      syncFastGptControls();
+      renderFastGpt();
+      renderProductView();
+      applyLanguage();
+    }
+
+    document.querySelectorAll("[data-language]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.language = button.dataset.language;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("[data-product-tab]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.product = button.dataset.productTab;
+        document.querySelectorAll("[data-product-tab]").forEach(item => item.classList.toggle("active", item === button));
+        renderProductView();
+        applyLanguage();
+      });
+    });
+
+    selectors.model.addEventListener("change", event => {
+      state.model = event.target.value;
+      renderResult();
+      applyLanguage();
+    });
+
+    selectors.scale.addEventListener("change", event => {
+      state.scale = event.target.value;
+      renderResult();
+      applyLanguage();
+    });
+
+    Object.entries(fastSelectors).forEach(([key, element]) => {
+      const updateFastState = event => {
+        fastGptState[key] = key === "activeAgents" ? toAgentCount(event.target.value) : event.target.value;
+        syncFastGptControls();
+        renderFastGpt();
+        applyLanguage();
+      };
+      element.addEventListener("input", updateFastState);
+      element.addEventListener("change", updateFastState);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
