@@ -5,1415 +5,468 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CoStrict / FastGPT 私有化部署硬件选型助手</title>
   <style>
+    /* ===== 设计系统：分区清晰 · 多色语义 ===== */
     :root {
       color-scheme: light;
-      --bg: #f4f7fb;
-      --panel: #ffffff;
-      --panel-soft: #f8fafc;
-      --ink: #162033;
-      --muted: #64748b;
-      --line: #dbe4ee;
-      --line-strong: #bdc9d8;
-      --teal: #0f766e;
-      --teal-dark: #115e59;
-      --blue: #2563eb;
-      --amber: #b45309;
-      --red: #b91c1c;
-      --green: #15803d;
-      --violet: #6d28d9;
-      --shadow: 0 20px 50px rgba(22, 32, 51, 0.11);
-      --radius: 8px;
+      --bg: #F3F6FB;
+      --bg-soft: #EAF0F7;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --ink-2: #334155;
+      --muted: #64748B;
+      --muted-2: #94A3B8;
+      --line: #D8E1EC;
+      --line-2: #E7EDF5;
+      --accent: #0F766E;
+      --accent-ink: #115E59;
+      --accent-soft: #ECFDF5;
+      --accent-line: #A7F3D0;
+      --blue: #2563EB;
+      --blue-ink: #1E3A8A;
+      --blue-soft: #EFF6FF;
+      --blue-line: #BFDBFE;
+      --cyan: #0891B2;
+      --cyan-ink: #155E75;
+      --cyan-soft: #ECFEFF;
+      --cyan-line: #A5F3FC;
+      --violet: #7C3AED;
+      --violet-ink: #5B21B6;
+      --violet-soft: #F5F3FF;
+      --violet-line: #DDD6FE;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --ok-line: #BBF7D0;
+      --warn: #B45309;
+      --warn-ink: #7C2D12;
+      --warn-soft: #FFFBEB;
+      --warn-line: #FDE68A;
+      --risk: #B91C1C;
+      --risk-ink: #7F1D1D;
+      --risk-soft: #FEF2F2;
+      --risk-line: #FECACA;
+      --hero-dark: #123046;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.10);
+      --r: 8px;
+      --r-sm: 6px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
     body {
-      margin: 0;
       min-height: 100vh;
       font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
       background:
-        linear-gradient(180deg, #eef4fa 0%, #f8fafc 320px, var(--bg) 100%);
-      color: var(--ink);
-    }
-
-    button,
-    select,
-    input,
-    textarea {
-      font: inherit;
-    }
-
-    .page {
-      width: min(1440px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 28px 0 46px;
-    }
-
-    .topbar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 18px;
-      align-items: end;
-      margin-bottom: 18px;
-    }
-
-    .eyebrow {
-      margin: 0 0 8px;
-      color: var(--teal-dark);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 32px;
-      line-height: 1.18;
-      font-weight: 850;
-    }
-
-    .subtitle {
-      margin: 10px 0 0;
-      max-width: 920px;
-      color: var(--muted);
-      line-height: 1.72;
-      font-size: 15px;
-    }
-
-    .version {
-      color: var(--muted);
-      font-size: 13px;
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .header-actions {
-      display: grid;
-      gap: 10px;
-      justify-items: end;
-    }
-
-    .header-tools {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .language-switch {
-      display: inline-grid;
-      grid-template-columns: repeat(2, minmax(42px, 1fr));
-      gap: 4px;
-      padding: 4px;
-      background: #e8eef6;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: 0 10px 24px rgba(22, 32, 51, 0.08);
-    }
-
-    .language-switch button {
-      min-height: 32px;
-      border: 0;
-      border-radius: 6px;
-      color: #334155;
-      background: transparent;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0;
-    }
-
-    .language-switch button.active {
-      background: var(--panel);
-      color: var(--teal-dark);
-      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
-    }
-
-    .product-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(116px, 1fr));
-      gap: 6px;
-      padding: 5px;
-      background: #e8eef6;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: 0 10px 24px rgba(22, 32, 51, 0.08);
-    }
-
-    .product-tabs button {
-      min-height: 38px;
-      border: 0;
-      border-radius: 6px;
-      color: #334155;
-      background: transparent;
-      cursor: pointer;
-      font-weight: 850;
-    }
-
-    .product-tabs button.active {
-      background: var(--panel);
-      color: var(--teal-dark);
-      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
-    }
-
-    .hidden-view {
-      display: none !important;
-    }
-
-    .shell {
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 18px;
-      align-items: start;
-      min-width: 0;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-
-    .controls {
-      position: sticky;
-      top: 16px;
-      padding: 18px;
-      min-width: 0;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.35;
-      font-weight: 850;
-    }
-
-    .hint {
-      margin: 7px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
-      margin: 14px 0 18px;
-      background: #eef3f8;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-    }
-
-    .segmented button {
-      min-height: 42px;
-      border: 0;
-      border-radius: 6px;
-      color: #334155;
-      background: transparent;
-      cursor: pointer;
-      font-weight: 750;
-    }
-
-    .segmented button.active {
-      background: var(--panel);
-      color: var(--teal-dark);
-      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.13);
-    }
-
-    .selector-grid {
-      display: grid;
-      gap: 12px;
-    }
-
-    .selector-card {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel-soft);
-    }
-
-    .selector-card label {
-      display: block;
-      margin-bottom: 8px;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    select,
-    .cost-input {
-      width: 100%;
-      min-height: 42px;
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      background: var(--panel);
-      color: var(--ink);
-      padding: 9px 10px;
-      outline: none;
-      min-width: 0;
-    }
-
-    select:focus,
-    .cost-input:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-
-    .route-note {
-      margin-top: 14px;
-      padding: 12px;
-      border-left: 4px solid var(--teal);
-      background: #ecfdf5;
-      border-radius: 6px;
-      color: #134e4a;
-      font-size: 13px;
-      line-height: 1.65;
-    }
-
-    .selection-impact {
-      margin: -2px 0 16px;
-      padding: 12px 14px;
-      border: 1px solid #bfdbfe;
-      border-left: 5px solid var(--blue);
-      border-radius: var(--radius);
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-size: 13px;
-      line-height: 1.65;
-    }
-
-    .main {
-      display: grid;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    .result-card {
-      overflow: hidden;
-    }
-
-    .result-head {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      align-items: start;
-      padding: 20px 22px;
-      border-bottom: 1px solid var(--line);
-      background: linear-gradient(135deg, #ffffff 0%, #f3faf9 100%);
-    }
-
-    .tier-name {
-      margin: 0;
-      font-size: 24px;
-      line-height: 1.24;
-      font-weight: 900;
-      overflow-wrap: anywhere;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 11px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 800;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-
-    .tag.production {
-      color: #14532d;
-      background: #dcfce7;
-      border-color: #86efac;
-    }
-
-    .tag.poc {
-      color: #92400e;
-      background: #fef3c7;
-      border-color: #fcd34d;
-    }
-
-    .tag.risk {
-      color: #991b1b;
-      background: #fee2e2;
-      border-color: #fca5a5;
-    }
-
-    .tag.strategy {
-      color: #4c1d95;
-      background: #ede9fe;
-      border-color: #c4b5fd;
-    }
-
-    .result-body {
-      padding: 20px 22px 22px;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .metric {
-      min-height: 92px;
-      padding: 13px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel-soft);
-    }
-
-    .metric .label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .metric .value {
-      margin-top: 8px;
-      color: var(--ink);
-      font-size: 15px;
-      line-height: 1.45;
-      font-weight: 760;
-      overflow-wrap: anywhere;
-    }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 14px;
-    }
-
-    .detail-box {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      overflow: hidden;
-    }
-
-    .detail-box h3 {
-      margin: 0;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
-      background: #f8fafc;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .resource-grid {
-      display: grid;
-      grid-template-columns: 0.88fr 1.12fr;
-      gap: 12px;
-      padding: 14px;
-    }
-
-    .resource-card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fbfdff;
-      overflow: hidden;
-    }
-
-    .resource-card h4 {
-      margin: 0;
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--line);
-      background: #eef6f5;
-      color: #134e4a;
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .resource-list {
-      display: grid;
-      gap: 8px;
-      padding: 12px;
-      margin: 0;
-      list-style: none;
-    }
-
-    .resource-list li {
-      color: #334155;
-      font-size: 13px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    .resource-list li.resource-group {
-      margin: 4px 0 0;
-      padding: 7px 8px;
-      border: 1px solid #cde7e4;
-      border-radius: 6px;
-      background: #f0fdfa;
-      color: #115e59;
-      font-size: 12px;
-      font-weight: 900;
-    }
-
-    .resource-list b {
-      color: #0f172a;
-      font-weight: 850;
-    }
-
-    .kv {
-      display: grid;
-      grid-template-columns: 132px 1fr;
-      gap: 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .kv:first-of-type {
-      border-top: 0;
-    }
-
-    .kv b,
-    .kv span {
-      padding: 11px 13px;
-      line-height: 1.55;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .kv b {
-      color: #475569;
-      background: #f8fafc;
-      border-right: 1px solid var(--line);
-      font-weight: 850;
-    }
-
-    .copy-block {
-      padding: 14px;
-      line-height: 1.68;
-      font-size: 14px;
-      color: #263244;
-      overflow-wrap: anywhere;
-    }
-
-    .copy-block strong {
-      color: var(--ink);
-    }
-
-    .cost-editor {
-      display: grid;
-      gap: 9px;
-      padding: 14px;
-    }
-
-    .cost-editor label {
-      color: #475569;
-      font-size: 12px;
-      font-weight: 850;
-    }
-
-    .field-code {
-      display: inline-flex;
-      align-items: center;
-      min-height: 24px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: #e0f2fe;
-      color: #075985;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .cost-input {
-      resize: vertical;
-      min-height: 74px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    .model-effect {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .effect-item {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fbfdff;
-    }
-
-    .effect-item b {
-      display: block;
-      margin-bottom: 6px;
-      color: #334155;
-      font-size: 12px;
-    }
-
-    .effect-item span {
-      color: #1f2937;
-      font-size: 13px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    .compare-wrap,
-    .risk-wrap,
-    .sources-wrap {
-      padding: 18px;
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      min-width: 0;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 860px;
-      font-size: 13px;
-    }
-
-    th,
-    td {
-      padding: 12px 13px;
-      border-bottom: 1px solid var(--line);
-      border-right: 1px solid var(--line);
-      vertical-align: top;
-      line-height: 1.55;
-      text-align: left;
-      overflow-wrap: anywhere;
-    }
-
-    th:last-child,
-    td:last-child {
-      border-right: 0;
-    }
-
-    tr:last-child td {
-      border-bottom: 0;
-    }
-
-    th {
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 900;
-    }
-
-    td:first-child {
-      color: #334155;
-      font-weight: 850;
-      background: #fbfdff;
-      white-space: nowrap;
-    }
-
-    .risk-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 14px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .risk-list li {
-      padding: 12px 13px;
-      border: 1px solid #fed7aa;
-      border-radius: var(--radius);
-      background: #fff7ed;
-      color: #7c2d12;
-      line-height: 1.58;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .source-list {
-      margin: 12px 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 8px;
-    }
-
-    .source-list a {
-      color: var(--blue);
-      text-decoration: none;
-      font-size: 13px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    .source-list a:hover {
-      text-decoration: underline;
-    }
-
-    .empty-warning {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: var(--radius);
-      border: 1px solid #fca5a5;
-      background: #fef2f2;
-      color: #7f1d1d;
-      line-height: 1.55;
-      font-size: 13px;
-      font-weight: 760;
-    }
-
-    .fastgpt-view {
-      display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 18px;
-      align-items: start;
-      min-width: 0;
-    }
-
-    .fast-controls {
-      position: sticky;
-      top: 16px;
-      padding: 18px;
-      min-width: 0;
-      max-height: calc(100vh - 32px);
-      overflow: auto;
-    }
-
-    .fast-main {
-      display: grid;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    .fast-control-grid {
-      display: grid;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .number-input {
-      width: 100%;
-      min-height: 42px;
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      background: var(--panel);
-      color: var(--ink);
-      padding: 9px 10px;
-      outline: none;
-    }
-
-    .number-input:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-
-    .fixed-assumptions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .assumption-pill {
-      min-height: 36px;
-      padding: 8px 10px;
-      border: 1px solid #cde7e4;
-      border-radius: 6px;
-      background: #f0fdfa;
-      color: #115e59;
-      font-size: 12px;
-      font-weight: 850;
-      line-height: 1.35;
-    }
-
-    .fast-hero {
-      display: grid;
-      gap: 14px;
-    }
-
-    .fast-hero-head {
-      display: grid;
-      grid-template-columns: 1fr 210px;
-      gap: 16px;
-      align-items: start;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #ffffff;
-      box-shadow: var(--shadow);
-    }
-
-    .fast-title {
-      margin: 0;
-      font-size: 26px;
-      line-height: 1.25;
-      font-weight: 900;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-subtitle {
-      margin: 10px 0 0;
-      color: #475569;
-      line-height: 1.7;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-cost {
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.86);
-      text-align: right;
-    }
-
-    .fast-cost strong {
-      display: block;
-      color: #9a3412;
-      font-size: 19px;
-      line-height: 1.2;
-    }
-
-    .fast-cost span {
-      display: block;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .fast-body {
-      display: grid;
-      gap: 14px;
-    }
-
-    .fast-metrics {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .fast-tier-ladder {
-      display: grid;
-      gap: 10px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #ffffff;
-      box-shadow: var(--shadow);
-    }
-
-    .tier-ladder-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-    }
-
-    .fast-controls .fast-tier-ladder {
-      margin-top: 16px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-
-    .fast-controls .fast-section-head {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
-
-    .fast-controls .fast-section-head span {
-      text-align: left;
-    }
-
-    .fast-controls .tier-ladder-grid {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .tier-ladder-card {
-      min-height: 178px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fbfdff;
-      color: #334155;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .fast-controls .tier-ladder-card {
-      min-height: 0;
-      padding: 11px;
-    }
-
-    .tier-ladder-card.active {
-      border-color: #0f766e;
-      background: #ecfdf5;
-      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.13);
-    }
-
-    .tier-ladder-card b {
-      display: block;
-      color: #0f172a;
-      font-size: 14px;
-      line-height: 1.35;
-      margin-bottom: 7px;
-      overflow-wrap: anywhere;
-    }
-
-    .tier-ladder-card span {
-      display: block;
-      color: #475569;
-      font-size: 12px;
-      line-height: 1.48;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-purchase-section,
-    .fast-note-section {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #ffffff;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .fast-section-head {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--line);
-      background: #f8fafc;
-    }
-
-    .fast-section-head h3 {
-      margin: 0;
-      color: #0f172a;
-      font-size: 16px;
-      line-height: 1.35;
-      font-weight: 900;
-    }
-
-    .fast-section-head span {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-purchase-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      padding: 16px;
-    }
-
-    .purchase-card {
-      min-height: 230px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fbfdff;
-      display: grid;
-      grid-template-rows: auto auto 1fr auto;
-      overflow: hidden;
-    }
-
-    .purchase-card.required {
-      border-color: #a7f3d0;
-      background: #f7fffb;
-    }
-
-    .purchase-card.conditional {
-      border-color: #bfdbfe;
-      background: #f8fbff;
-    }
-
-    .purchase-card.warning {
-      border-color: #fdba74;
-      background: #fffaf2;
-    }
-
-    .purchase-card.blocked {
-      border-color: #fca5a5;
-      background: #fff7f7;
-    }
-
-    .purchase-head {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      align-items: start;
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .purchase-head h4 {
-      margin: 0;
-      color: #0f172a;
-      font-size: 15px;
-      line-height: 1.35;
-      font-weight: 900;
-    }
-
-    .purchase-badge {
-      display: inline-flex;
-      align-items: center;
-      min-height: 26px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: #ecfeff;
-      color: #0e7490;
-      font-size: 12px;
-      font-weight: 900;
-      max-width: 144px;
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
-
-    .purchase-card.required .purchase-badge {
-      color: #047857;
-      background: #d1fae5;
-    }
-
-    .purchase-card.warning .purchase-badge,
-    .purchase-card.blocked .purchase-badge {
-      color: #9a3412;
-      background: #ffedd5;
-    }
-
-    .purchase-spec {
-      padding: 13px 14px 0;
-      color: #0f172a;
-      font-size: 20px;
-      line-height: 1.28;
-      font-weight: 920;
-      overflow-wrap: anywhere;
-    }
-
-    .purchase-spec.compact {
-      font-size: 17px;
-      line-height: 1.35;
-    }
-
-    .purchase-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      padding: 10px 14px 0;
-    }
-
-    .purchase-metric {
-      min-height: 54px;
-      padding: 8px 10px;
-      border: 1px solid #dbeafe;
-      border-radius: 7px;
-      background: #f8fbff;
-    }
-
-    .purchase-metric b {
-      display: block;
-      margin-bottom: 3px;
-      color: #1e40af;
-      font-size: 11px;
-      line-height: 1.25;
-      font-weight: 900;
-    }
-
-    .purchase-metric span {
-      display: block;
-      color: #0f172a;
-      font-size: 12px;
-      line-height: 1.35;
-      font-weight: 760;
-      overflow-wrap: anywhere;
-    }
-
-    .purchase-items {
-      margin: 0;
-      padding: 12px 16px 12px 30px;
-      color: #334155;
-      font-size: 13px;
-      line-height: 1.56;
-      overflow-wrap: anywhere;
-    }
-
-    .purchase-items li + li {
-      margin-top: 5px;
-    }
-
-    .purchase-items li.resource-group {
-      margin: 9px 0 3px -14px;
-      padding: 7px 8px;
-      border: 1px solid #cde7e4;
-      border-radius: 6px;
-      background: #f0fdfa;
-      color: #115e59;
-      font-size: 12px;
-      font-weight: 900;
-      list-style: none;
-    }
-
-    .purchase-note {
-      margin: 0;
-      padding: 11px 14px;
-      border-top: 1px solid var(--line);
-      background: rgba(241, 245, 249, 0.7);
-      color: #475569;
-      font-size: 12px;
-      line-height: 1.5;
-      font-weight: 760;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-layer-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .fast-component-card,
-    .fast-check-card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fbfdff;
-      overflow: hidden;
-    }
-
-    .fast-layer-card h3,
-    .fast-component-card h3,
-    .fast-check-card h3 {
-      margin: 0;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
-      background: #f1f5f9;
-      color: #263244;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .fast-layer-card p {
-      margin: 0;
-      padding: 13px 14px;
-      color: #334155;
-      line-height: 1.62;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-layer-card[data-layer="platform"] h3 {
-      background: #eff6ff;
-      color: #1d4ed8;
-    }
-
-    .fast-layer-card[data-layer="small"] h3 {
-      background: #ecfdf5;
-      color: #047857;
-    }
-
-    .fast-layer-card[data-layer="large"] h3 {
-      background: #fff7ed;
-      color: #c2410c;
-    }
-
-    .fast-components {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .fast-component-card h4 {
-      margin: 0;
-      padding: 11px 13px 0;
-      color: #0f172a;
-      font-size: 14px;
-      line-height: 1.35;
-      font-weight: 900;
-    }
-
-    .fast-component-card p {
-      margin: 8px 0 0;
-      padding: 0 13px 13px;
-      color: #334155;
-      line-height: 1.58;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-resource-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      padding: 14px;
-    }
-
-    .fast-check-list {
-      margin: 0;
-      padding: 13px 16px 15px 30px;
-      color: #334155;
-      line-height: 1.62;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-check-list li + li {
-      margin-top: 7px;
-    }
-
-    .fast-boundary {
-      padding: 14px 16px;
-      border-left: 5px solid #c2410c;
-      background: #fff7ed;
-      color: #7c2d12;
-      line-height: 1.66;
-      font-size: 14px;
-      font-weight: 760;
-      overflow-wrap: anywhere;
-    }
-
-    .fast-note-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      padding: 14px;
-    }
-
-    @media (max-width: 1180px) {
-      .shell,
-      .fastgpt-view {
-        grid-template-columns: 1fr;
-      }
-
-      .controls,
-      .fast-controls {
-        position: static;
-        max-height: none;
-        overflow: visible;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .page {
-        width: min(100% - 20px, 1440px);
-        padding-top: 18px;
-      }
-
-      .topbar,
-      .result-head,
-      .fast-hero-head,
-      .detail-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .header-actions {
-        justify-items: stretch;
-      }
-
-      .header-tools {
-        justify-content: stretch;
-      }
-
-      .language-switch {
-        width: 100%;
-      }
-
-      .product-tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .version,
-      .fast-cost {
-        text-align: left;
-      }
-
-      .fast-cost {
-        width: 100%;
-      }
-
-      h1 {
-        font-size: 25px;
-      }
-
-      .tier-name {
-        font-size: 20px;
-      }
-
-      .summary-grid,
-      .fast-metrics,
-      .fast-purchase-grid,
-      .fast-layer-grid,
-      .fast-resource-grid,
-      .fast-note-grid,
-      .model-effect,
-      .risk-list,
-      .resource-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .kv {
-        grid-template-columns: 1fr;
-      }
-
-      .kv b {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-      }
-    }
+        linear-gradient(180deg, #EAF2FF 0, #F5F8FC 240px, var(--bg) 100%);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, select, input, textarea { font: inherit; color: inherit; }
+
+    .page { max-width: 1360px; margin: 0 auto; padding: 30px 20px 60px; }
+
+    .hidden-view { display: none !important; }
+
+    /* ===== 顶部 ===== */
+    .topbar { margin-bottom: 20px; }
+    .brand { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; padding: 18px 20px; border: 1px solid #D8E6F7; border-radius: var(--r); background: rgba(255, 255, 255, 0.88); box-shadow: var(--shadow-sm); }
+    .brand-left { min-width: 0; flex: 1; }
+    .eyebrow { margin: 0 0 6px; color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: 0.05em; }
+    h1 { margin: 0; font-size: 25px; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; }
+    .subtitle { margin: 9px 0 0; max-width: 720px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+    .brand-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .version { color: var(--muted-2); font-size: 12px; text-align: right; line-height: 1.5; }
+
+    .seg { display: inline-grid; gap: 4px; padding: 4px; background: #E7EEF8; border: 1px solid #CAD8EA; border-radius: var(--r); }
+    .seg button { min-height: 34px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-2); cursor: pointer; font-weight: 600; font-size: 13px; padding: 0 14px; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+    .seg button:hover { color: var(--ink); }
+    .seg button.active { background: var(--blue); color: #FFFFFF; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22); font-weight: 800; }
+    .product-tabs { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+    .product-tabs button { min-height: 40px; font-size: 14px; }
+    .language-switch { grid-template-columns: 44px 44px; }
+    .language-switch button { font-size: 12px; font-weight: 700; padding: 0; }
+
+    /* ===== 主体布局 ===== */
+    .shell, .fastgpt-view { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .control-rail { position: sticky; top: 18px; display: grid; gap: 12px; max-height: calc(100vh - 36px); overflow: auto; padding-right: 2px; }
+    .result-stack { display: grid; gap: 14px; min-width: 0; }
+
+    /* ===== 条件输入卡 ===== */
+    .cond-card { background: linear-gradient(180deg, #F0F7FF 0, #FFFFFF 120px); border: 1px solid var(--blue-line); border-top: 4px solid var(--blue); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); }
+    .cond-head h2 { margin: 0 0 6px; color: var(--blue-ink); font-size: 15px; font-weight: 800; }
+    .cond-hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .cond-grid { display: grid; gap: 14px; }
+    .cond-item { display: flex; gap: 12px; align-items: flex-start; }
+    .cond-no { flex: none; width: 24px; height: 24px; margin-top: 3px; border-radius: 50%; background: var(--blue); color: #FFFFFF; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+    .cond-field { flex: 1; min-width: 0; }
+    .cond-field label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .cond-field.tight { max-width: none; }
+
+    select, .number-input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); padding: 10px 12px; font-size: 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    select:focus, .number-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+
+    .fixed-assumptions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .assumption-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 4px 11px; border: 1px solid var(--cyan-line); border-radius: 999px; background: var(--cyan-soft); color: var(--cyan-ink); font-size: 12px; font-weight: 700; }
+    .assumption-pill:nth-child(2n) { border-color: var(--blue-line); background: var(--blue-soft); color: var(--blue-ink); }
+
+    .route-note { margin-top: 14px; padding: 11px 13px; border-left: 4px solid var(--cyan); background: var(--cyan-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; color: var(--cyan-ink); font-size: 13px; line-height: 1.65; font-weight: 600; }
+
+    .rail-summary { display: grid; gap: 9px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--blue-line); }
+    .rail-summary-title { margin: 0; color: var(--blue-ink); font-size: 12px; font-weight: 900; letter-spacing: 0.04em; }
+    .rail-metric { display: grid; gap: 3px; padding: 10px 11px; border: 1px solid var(--line-2); border-left: 4px solid var(--blue); border-radius: var(--r-sm); background: #FFFFFF; }
+    .rail-metric:nth-of-type(2) { border-left-color: var(--cyan); }
+    .rail-metric:nth-of-type(3) { border-left-color: var(--warn); background: #FFF7ED; }
+    .rail-metric:nth-of-type(4) { border-left-color: var(--ok); background: var(--ok-soft); }
+    .rail-metric span { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+    .rail-metric b { color: var(--ink); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+
+    /* ===== HERO（答案优先） ===== */
+    .hero { background: var(--surface); border: 1px solid #C8D7E8; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+    .hero-top { padding: 22px 24px 18px; background: linear-gradient(135deg, var(--hero-dark) 0%, #0F766E 48%, #2563EB 100%); }
+    .proposal-kicker { margin: 0 0 8px; color: #BAE6FD; font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 11px; }
+    .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+    .tag.production { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+    .tag.poc { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn); }
+    .tag.risk { background: var(--risk-soft); border-color: var(--risk-line); color: var(--risk); }
+    .tag.strategy { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+    .hero-top .tag, .hero-top .tag.production, .hero-top .tag.poc, .hero-top .tag.risk, .hero-top .tag.strategy { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.36); color: #FFFFFF; }
+    .hero-name { margin: 0; font-size: 26px; line-height: 1.24; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .hero-top .hero-name { color: #FFFFFF; }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-2); margin-top: 0; }
+    .stat { padding: 15px 22px; border-right: 1px solid var(--line-2); min-width: 0; }
+    .stat:last-child { border-right: 0; }
+    .stat .label { color: #4B5563; font-size: 11.5px; font-weight: 700; }
+    .stat .value { margin-top: 7px; color: var(--blue-ink); font-size: 18px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+    .stat:nth-child(2) .value { color: var(--cyan-ink); }
+    .stat:nth-child(3) .value { color: var(--violet-ink); }
+    .stat:nth-child(4) .value { color: var(--ok); }
+
+    .hero-budget { display: flex; gap: 14px; align-items: center; padding: 14px 24px; background: #FFF7ED; border-top: 1px solid #FED7AA; border-bottom: 1px solid #FED7AA; flex-wrap: wrap; }
+    .hero-budget .b-label { flex: none; font-size: 12px; font-weight: 900; color: var(--warn-ink); letter-spacing: 0.02em; }
+    #costInput { flex: 1; min-width: 220px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #FDBA74; border-radius: var(--r-sm); color: var(--warn-ink); font-weight: 800; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .hero-budget strong { font-size: 17px; color: var(--warn-ink); font-weight: 900; overflow-wrap: anywhere; }
+
+    .hero-foot { padding: 14px 24px 18px; border-top: 1px solid var(--line-2); }
+    .foot-label { font-size: 11px; font-weight: 800; color: #4B5563; letter-spacing: 0.04em; margin: 0 0 6px; }
+    .selection-impact { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+    .context-meta { margin: 9px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
+    .context-meta .ctx-k { color: var(--ink-2); font-weight: 600; }
+    .b-cap { margin: 0; color: var(--accent-ink); font-size: 12px; opacity: 0.8; line-height: 1.5; flex-basis: 100%; }
+    .proposal-summary { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; padding: 16px 24px 20px; border-top: 1px solid var(--line-2); background: #F8FAFC; }
+    .proposal-copy { min-width: 0; padding: 12px 14px; border-left: 4px solid var(--blue); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--blue-soft); }
+    .next-card { padding: 12px 13px; border: 1px solid var(--warn-line); border-left: 4px solid var(--warn); border-radius: var(--r-sm); background: var(--warn-soft); }
+    .next-list { margin: 0; padding-left: 18px; color: var(--warn-ink); font-size: 13px; line-height: 1.6; }
+    .next-list li + li { margin-top: 4px; }
+
+    /* ===== 折叠分区 ===== */
+    details.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); overflow: hidden; }
+    details.block > summary { list-style: none; cursor: pointer; padding: 15px 20px; font-weight: 700; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 11px; user-select: none; }
+    details.block > summary::-webkit-details-marker { display: none; }
+    details.block > summary::before { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid var(--muted-2); border-bottom: 2px solid var(--muted-2); transform: rotate(-45deg); transition: transform 0.2s; margin-left: 2px; }
+    details.block[open] > summary::before { transform: rotate(45deg); }
+    details.block > summary:hover { background: var(--bg-soft); }
+    details.block[open] > summary { border-bottom: 1px solid var(--line-2); }
+    .block-body { padding: 16px 20px 20px; }
+    .block-hint { margin: 0 0 13px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    details.block.theme-hardware { border-color: var(--blue-line); }
+    details.block.theme-hardware > summary { background: var(--blue-soft); color: var(--blue-ink); }
+    details.block.theme-reason, details.block.theme-capability, details.block.theme-comparison { border-color: var(--violet-line); }
+    details.block.theme-reason > summary, details.block.theme-capability > summary, details.block.theme-comparison > summary { background: var(--violet-soft); color: var(--violet-ink); }
+    details.block.theme-risk, details.block.theme-boundary { border-color: var(--risk-line); }
+    details.block.theme-risk > summary, details.block.theme-boundary > summary { background: var(--risk-soft); color: var(--risk-ink); }
+    details.block.theme-sources, details.block.theme-components, details.block.theme-detail { border-color: var(--cyan-line); }
+    details.block.theme-sources > summary, details.block.theme-components > summary, details.block.theme-detail > summary { background: var(--cyan-soft); color: var(--cyan-ink); }
+    details.block.theme-check { border-color: var(--warn-line); }
+    details.block.theme-check > summary { background: var(--warn-soft); color: var(--warn-ink); }
+
+    /* ===== 推荐硬件配置 ===== */
+    .resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .resource-card { border: 1px solid var(--blue-line); border-radius: var(--r-sm); overflow: hidden; background: var(--surface); }
+    .resource-card:nth-child(2) { border-color: var(--cyan-line); }
+    .resource-card h4 { margin: 0; padding: 11px 14px; background: var(--blue-soft); color: var(--blue-ink); font-size: 13px; font-weight: 800; border-bottom: 1px solid var(--blue-line); overflow-wrap: anywhere; }
+    .resource-card:nth-child(2) h4 { background: var(--cyan-soft); color: var(--cyan-ink); border-bottom-color: var(--cyan-line); }
+    .resource-list { margin: 0; padding: 12px 14px; list-style: none; display: grid; gap: 7px; }
+    .resource-list li { color: var(--ink-2); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .resource-list li.resource-group { margin: 5px 0 0; padding: 7px 10px; border: 1px solid var(--cyan-line); border-radius: 6px; background: var(--cyan-soft); color: var(--cyan-ink); font-size: 12px; font-weight: 800; }
+    .resource-list li.resource-group:first-child { margin-top: 0; }
+    .resource-list b { color: var(--ink); font-weight: 600; }
+
+    .kv { display: grid; grid-template-columns: 130px 1fr; border-top: 1px solid var(--line-2); margin-top: 14px; }
+    .kv b, .kv span { padding: 12px 14px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .kv b { color: var(--blue-ink); background: var(--blue-soft); font-weight: 800; border-right: 1px solid var(--blue-line); }
+    .kv span { color: var(--ink-2); }
+
+    /* ===== 文案块 ===== */
+    .copy-block { font-size: 14px; line-height: 1.75; color: var(--ink-2); overflow-wrap: anywhere; }
+    .copy-block p { margin: 0 0 10px; }
+    .copy-block p:last-child { margin-bottom: 0; }
+    .copy-block strong { color: var(--ink); font-weight: 700; }
+
+    /* ===== 模型能力明细 ===== */
+    .model-effect { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .effect-item { padding: 12px 14px; border: 1px solid var(--violet-line); border-radius: var(--r-sm); background: var(--violet-soft); }
+    .effect-item b { display: block; margin-bottom: 5px; color: var(--violet-ink); font-size: 12px; font-weight: 800; }
+    .effect-item span { color: var(--ink-2); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+
+    /* ===== 表格 ===== */
+    .table-scroll { overflow-x: auto; border: 1px solid var(--violet-line); border-radius: var(--r-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 13px; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); text-align: left; vertical-align: top; line-height: 1.55; overflow-wrap: anywhere; }
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td { border-bottom: 0; }
+    th { background: var(--violet-soft); color: var(--violet-ink); font-weight: 800; }
+    td:first-child { color: var(--violet-ink); font-weight: 800; background: var(--violet-soft); white-space: nowrap; }
+
+    /* ===== 风险边界 / 校验口径 ===== */
+    .risk-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .risk-list li { padding: 11px 13px; border: 1px solid var(--warn-line); border-radius: var(--r-sm); background: var(--warn-soft); color: var(--warn-ink); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .source-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .source-list a { color: var(--cyan-ink); text-decoration: none; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .source-list a:hover { text-decoration: underline; }
+    .empty-warning { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--risk-line); border-radius: var(--r-sm); background: var(--risk-soft); color: var(--risk-ink); font-size: 13px; line-height: 1.6; font-weight: 600; }
+
+    /* ===== FastGPT 资源配置卡 ===== */
+    .fast-purchase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .purchase-card { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+    .purchase-card.required { border-color: var(--blue-line); }
+    .purchase-card.required:nth-child(2) { border-color: var(--cyan-line); }
+    .purchase-card.conditional { border-color: #BFDBFE; }
+    .purchase-card.warning { border-color: var(--warn-line); }
+    .purchase-card.blocked { border-color: var(--risk-line); }
+    .purchase-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--blue-line); background: var(--blue-soft); }
+    .purchase-card.required:nth-child(2) .purchase-head { border-bottom-color: var(--cyan-line); background: var(--cyan-soft); }
+    .purchase-head h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .purchase-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 999px; background: #DBEAFE; color: var(--blue-ink); font-size: 11px; font-weight: 800; max-width: 150px; text-align: center; overflow-wrap: anywhere; }
+    .purchase-card.required:nth-child(2) .purchase-badge { background: #CFFAFE; color: var(--cyan-ink); }
+    .purchase-card.warning .purchase-badge, .purchase-card.blocked .purchase-badge { background: var(--warn-soft); color: var(--warn); }
+    .purchase-spec { padding: 13px 15px 0; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .purchase-spec.compact { font-size: 15px; }
+    .purchase-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 15px 0; }
+    .purchase-metric { padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; background: #F8FAFC; }
+    .purchase-metric b { display: block; margin-bottom: 3px; color: #4B5563; font-size: 11px; font-weight: 700; }
+    .purchase-metric span { display: block; color: var(--ink); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+    .purchase-items { margin: 0; padding: 11px 15px 11px 30px; color: var(--ink-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .purchase-items li + li { margin-top: 5px; }
+    .purchase-items li.resource-group { margin: 8px 0 3px -15px; padding: 6px 9px; list-style: none; border: 1px solid var(--cyan-line); border-radius: 6px; background: var(--cyan-soft); color: var(--cyan-ink); font-size: 12px; font-weight: 800; }
+    .purchase-note { margin: 0; padding: 10px 15px; border-top: 1px solid var(--line-2); background: var(--bg-soft); color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
+    /* ===== 三层节点说明 ===== */
+    .fast-layer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .fast-layer-card { border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--surface); }
+    .fast-layer-card h3 { margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line-2); background: var(--bg-soft); font-size: 13px; font-weight: 700; color: var(--ink); }
+    .fast-layer-card p { margin: 0; padding: 12px 14px; color: var(--ink-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .fast-layer-card[data-layer="platform"] { border-color: var(--blue-line); }
+    .fast-layer-card[data-layer="small"] { border-color: var(--ok-line); }
+    .fast-layer-card[data-layer="large"] { border-color: var(--warn-line); }
+    .fast-layer-card[data-layer="platform"] h3 { color: var(--blue-ink); background: var(--blue-soft); }
+    .fast-layer-card[data-layer="small"] h3 { color: var(--ok); background: var(--ok-soft); }
+    .fast-layer-card[data-layer="large"] h3 { color: var(--warn); background: var(--warn-soft); }
+
+    /* ===== 标准组件 ===== */
+    .fast-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .fast-component-card { border: 1px solid var(--cyan-line); border-radius: var(--r-sm); background: var(--cyan-soft); overflow: hidden; }
+    .fast-component-card h4 { margin: 0; padding: 11px 14px 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .fast-component-card p { margin: 8px 0 0; padding: 0 14px 13px; color: var(--ink-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .fast-component-card p b { color: var(--ink); font-weight: 700; }
+
+    /* ===== 上线前校验项 ===== */
+    .fast-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+    .fast-check-list li { position: relative; padding-left: 26px; color: var(--ink-2); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .fast-check-list li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 13px; height: 7px; border-left: 2px solid var(--warn); border-bottom: 2px solid var(--warn); transform: rotate(-45deg); }
+
+    /* ===== 详细资源拆分 ===== */
+    #fastResourceList { padding: 0; }
+
+    /* ===== 交付边界 ===== */
+    .fast-boundary { padding: 13px 15px; border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; color: var(--warn-ink); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+
+    /* ===== 档位对照 ===== */
+    .tier-ladder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .tier-ladder-card { min-height: 0; padding: 12px; border: 1px solid var(--blue-line); border-radius: var(--r-sm); background: #FFFFFF; cursor: pointer; text-align: left; color: var(--ink-2); transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; }
+    .tier-ladder-card:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+    .tier-ladder-card.active { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 1px var(--blue); }
+    .tier-ladder-card b { display: block; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .tier-ladder-card span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .tier-ladder-card span + span { margin-top: 4px; }
+    .tier-ladder-card span strong { color: var(--ink-2); font-weight: 700; }
+
+    /* ===== 焦点 / 无障碍 ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 820px) {
+      .shell, .fastgpt-view { grid-template-columns: 1fr; }
+      .control-rail { position: static; max-height: none; overflow: visible; padding-right: 0; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .proposal-summary { grid-template-columns: 1fr; }
+      .stat { border-bottom: 1px solid var(--line-2); }
+      .stat:nth-child(2n) { border-right: 0; }
+      .stat:nth-last-child(-n+2) { border-bottom: 0; }
+      .resource-grid, .fast-purchase-grid, .fast-layer-grid, .model-effect, .risk-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page { padding: 20px 14px 44px; }
+      .brand { flex-direction: column; align-items: stretch; gap: 16px; }
+      .brand-right { align-items: stretch; }
+      h1 { font-size: 21px; }
+      .hero-name { font-size: 21px; }
+      .kv { grid-template-columns: 1fr; }
+      .kv b { border-right: 0; border-bottom: 1px solid var(--line-2); }
+      .hero-top, .hero-budget, .hero-foot, .proposal-summary { padding-left: 16px; padding-right: 16px; }
+      .stat { padding: 13px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <main class="page">
     <header class="topbar">
-      <div>
-        <p class="eyebrow">Private AI Infra Sizing Advisor</p>
-        <h1>CoStrict / FastGPT 私有化部署硬件选型助手</h1>
-        <p class="subtitle">两个产品共用顶部入口，但选型逻辑分开：CoStrict 按编码模型和研发/业务规模估算，FastGPT 按活跃 Agent 数量和大模型 RPM 映射硬件档位。</p>
-      </div>
-      <div class="header-actions">
-        <div class="header-tools">
-          <div class="language-switch" role="group" aria-label="语言切换">
+      <div class="brand">
+        <div class="brand-left">
+          <p class="eyebrow">Private AI Infra Sizing Advisor</p>
+          <h1>CoStrict / FastGPT 私有化部署硬件选型助手</h1>
+          <p class="subtitle">两个产品共用顶部入口，但选型逻辑分开：CoStrict 按编码模型和研发/业务规模估算，FastGPT 按活跃 Agent 数量和大模型 RPM 映射硬件档位。</p>
+        </div>
+        <div class="brand-right">
+          <nav class="seg product-tabs" aria-label="产品切换" role="group">
+            <button type="button" class="active" data-product-tab="CoStrict" aria-pressed="true">CoStrict</button>
+            <button type="button" data-product-tab="FastGPT" aria-pressed="false">FastGPT</button>
+          </nav>
+          <div class="seg language-switch" role="group" aria-label="语言切换">
             <button type="button" class="active" data-language="zh" data-no-translate aria-pressed="true">ZH</button>
             <button type="button" data-language="en" data-no-translate aria-pressed="false">EN</button>
           </div>
+          <div class="version">版本口径：2026-06-02<br>美元成本仅作参考估算</div>
         </div>
-        <nav class="product-tabs" aria-label="产品切换">
-          <button type="button" class="active" data-product-tab="CoStrict">CoStrict</button>
-          <button type="button" data-product-tab="FastGPT">FastGPT</button>
-        </nav>
-        <div class="version">版本口径：2026-06-02<br>美元成本仅作参考估算</div>
       </div>
     </header>
 
+    <!-- ============ CoStrict ============ -->
     <div class="shell" id="costrictView">
-      <aside class="panel controls">
-        <h2 class="section-title">CoStrict 选型入口</h2>
-        <p class="hint">选择编码模型和研发/业务规模后，页面按标准生产容量给出推荐配置。</p>
-
-        <div class="selector-grid">
-          <div class="selector-card">
-            <label for="modelSelect">模型选择</label>
-            <select id="modelSelect"></select>
+      <aside class="control-rail">
+        <section class="cond-card">
+          <div class="cond-head"><h2>CoStrict 选型入口</h2></div>
+          <p class="cond-hint">选择模型和客户规模后，右侧直接生成可用于客户沟通的硬件选型方案。</p>
+          <div class="cond-grid">
+            <div class="cond-item">
+              <span class="cond-no">1</span>
+              <div class="cond-field">
+                <label for="modelSelect">模型选择</label>
+                <select id="modelSelect"></select>
+              </div>
+            </div>
+            <div class="cond-item">
+              <span class="cond-no">2</span>
+              <div class="cond-field">
+                <label for="scaleSelect">研发和业务规模</label>
+                <select id="scaleSelect"></select>
+              </div>
+            </div>
           </div>
-          <div class="selector-card">
-            <label for="scaleSelect">研发和业务规模</label>
-            <select id="scaleSelect"></select>
+          <div class="rail-summary" aria-label="当前推荐摘要">
+            <p class="rail-summary-title">当前推荐摘要</p>
+            <div class="rail-metric"><span>推荐档位</span><b id="railTierSummary"></b></div>
+            <div class="rail-metric"><span>核心硬件</span><b id="railGpuSummary"></b></div>
+            <div class="rail-metric"><span>预算区间</span><b id="railBudgetSummary"></b></div>
+            <div class="rail-metric"><span>交付判断</span><b id="railReadinessSummary"></b></div>
           </div>
-        </div>
-
-        <div class="route-note" id="routeNote"></div>
+          <div class="route-note" id="routeNote"></div>
+        </section>
       </aside>
 
-      <section class="main">
-        <article class="panel result-card">
-          <div class="result-head">
-            <div>
-              <h2 class="tier-name" id="tierName"></h2>
-              <div class="tags" id="statusTags"></div>
-            </div>
+      <section class="result-stack">
+        <article class="hero">
+          <div class="hero-top">
+            <p class="proposal-kicker">客户硬件选型方案</p>
+            <div class="tags" id="statusTags"></div>
+            <h2 class="hero-name" id="tierName"></h2>
           </div>
-
-          <div class="result-body">
-            <div class="summary-grid">
-              <div class="metric">
-                <div class="label">GPU</div>
-                <div class="value" id="gpuSummary"></div>
-              </div>
-              <div class="metric">
-                <div class="label">总显存</div>
-                <div class="value" id="vramSummary"></div>
-              </div>
-              <div class="metric">
-                <div class="label">适合规模</div>
-                <div class="value" id="scaleSummary"></div>
-              </div>
-              <div class="metric">
-                <div class="label">生产交付判断</div>
-                <div class="value" id="readinessSummary"></div>
-              </div>
-              <div class="metric">
-                <div class="label">上下文容量口径</div>
-                <div class="value" id="contextSummary"></div>
-              </div>
+          <div class="hero-stats">
+            <div class="stat"><div class="label">GPU</div><div class="value" id="gpuSummary"></div></div>
+            <div class="stat"><div class="label">总显存</div><div class="value" id="vramSummary"></div></div>
+            <div class="stat"><div class="label">适合规模</div><div class="value" id="scaleSummary"></div></div>
+            <div class="stat"><div class="label">生产交付判断</div><div class="value" id="readinessSummary"></div></div>
+          </div>
+          <div class="hero-budget">
+            <span class="b-label">参考预算区间</span>
+            <div id="costInput" role="text"></div>
+          </div>
+          <div class="hero-foot">
+            <p class="foot-label">选型说明</p>
+            <p class="selection-impact" id="selectionImpact"></p>
+            <p class="context-meta"><span class="ctx-k">上下文容量口径：</span><span id="contextSummary"></span></p>
+          </div>
+          <div class="proposal-summary">
+            <div class="proposal-copy">
+              <p class="foot-label">客户沟通摘要</p>
+              <p class="selection-impact" id="costrictClientBrief"></p>
             </div>
-
-            <div class="selection-impact" id="selectionImpact"></div>
-
-            <div class="detail-grid">
-              <div class="detail-box">
-                <h3>推荐硬件配置</h3>
-                <div class="resource-grid">
-                  <div class="resource-card">
-                    <h4 id="platformServerTitle"></h4>
-                    <ul class="resource-list" id="platformServerList"></ul>
-                  </div>
-                  <div class="resource-card">
-                    <h4 id="modelServerTitle"></h4>
-                    <ul class="resource-list" id="modelServerList"></ul>
-                  </div>
-                </div>
-                <div class="kv"><b>部署形态</b><span id="deployment"></span></div>
-              </div>
-
-              <div class="detail-box">
-                <h3>成本估算</h3>
-                <div class="cost-editor">
-                  <label for="costInput">参考预算区间</label>
-                  <textarea id="costInput" class="cost-input"></textarea>
-                  <span class="hint">预算以美元区间表达，仅用于方案估算；最终以供应商报价、交付区域、质保、供电散热和上架条件为准。</span>
-                </div>
-              </div>
+            <div class="next-card">
+              <p class="foot-label">下一步确认</p>
+              <ul class="next-list" id="costrictNextSteps"></ul>
             </div>
-
-            <div class="detail-grid" style="margin-top: 14px;">
-              <div class="detail-box">
-                <h3>推荐原因与预期效果</h3>
-                <div class="copy-block">
-                  <strong>推荐原因：</strong><span id="reason"></span><br>
-                  <strong>预期使用效果：</strong><span id="expectedEffect"></span>
-                </div>
-              </div>
-              <div class="detail-box">
-                <h3>风险提示</h3>
-                <div class="copy-block" id="riskNotice"></div>
-              </div>
-            </div>
-
-            <div id="deliveryWarning"></div>
-
-            <div class="model-effect" id="modelEffect"></div>
           </div>
         </article>
 
-        <article class="panel compare-wrap">
-          <h2 class="section-title">模型效果对比表</h2>
-          <p class="hint">以下对比主要面向 CoStrict 编码场景；FastGPT 场景可参考成本、上下文与硬件门槛口径。</p>
-          <div class="table-scroll" style="margin-top: 14px;">
-            <table id="compareTable"></table>
+        <details class="block theme-hardware" open>
+        <summary>推荐硬件配置</summary>
+        <div class="block-body">
+          <div class="resource-grid">
+            <div class="resource-card">
+              <h4 id="platformServerTitle"></h4>
+              <ul class="resource-list" id="platformServerList"></ul>
+            </div>
+            <div class="resource-card">
+              <h4 id="modelServerTitle"></h4>
+              <ul class="resource-list" id="modelServerList"></ul>
+            </div>
           </div>
-        </article>
+          <div class="kv"><b>部署形态</b><span id="deployment"></span></div>
+        </div>
+        </details>
 
-        <article class="panel risk-wrap">
-          <h2 class="section-title">关键风险边界</h2>
+        <details class="block theme-reason">
+        <summary>推荐原因与预期效果</summary>
+        <div class="block-body">
+          <div class="copy-block">
+            <p><strong>推荐原因：</strong><span id="reason"></span></p>
+            <p><strong>预期使用效果：</strong><span id="expectedEffect"></span></p>
+          </div>
+        </div>
+        </details>
+
+        <details class="block theme-risk">
+        <summary>风险提示</summary>
+        <div class="block-body">
+          <div class="copy-block" id="riskNotice"></div>
+          <div id="deliveryWarning"></div>
+        </div>
+        </details>
+
+        <details class="block theme-capability">
+        <summary>模型能力明细</summary>
+        <div class="block-body">
+          <div class="model-effect" id="modelEffect"></div>
+        </div>
+        </details>
+
+        <details class="block theme-comparison">
+        <summary>模型效果对比表</summary>
+        <div class="block-body">
+          <p class="block-hint">以下对比主要面向 CoStrict 编码场景；FastGPT 场景可参考成本、上下文与硬件门槛口径。</p>
+          <div class="table-scroll"><table id="compareTable"></table></div>
+        </div>
+        </details>
+
+        <details class="block theme-boundary">
+        <summary>关键风险边界</summary>
+        <div class="block-body">
           <ul class="risk-list">
             <li>本页面按 200K context 能力起步设计，容量估算按平均 60K tokens / 活跃请求测算；若默认开放 200K 长上下文，需要上调 GPU 或节点数并压测确认。</li>
             <li>CoStrict 生产选型不提供低配/压缩档；POC 或技术验证需另行专项评估，不与本页生产交付方案混用。</li>
@@ -1422,115 +475,133 @@
             <li>硬件成本使用美元区间作为参考估算，最终以供应商报价、交付区域、质保、供电散热和上架条件为准。</li>
             <li>集团级或多节点方案应按平台工程交付，需要包含模型网关、队列、配额、审计、监控、日志、缓存、备份和容量治理。</li>
           </ul>
-        </article>
+        </div>
+        </details>
 
-        <article class="panel sources-wrap">
-          <h2 class="section-title">公开规格校验口径</h2>
-          <p class="hint">推荐规则结合标准选型口径、公开 GPU 规格和私有化部署工程经验整理。以下链接仅用于核对 GPU 显存与整机形态，不代表报价。</p>
+        <details class="block theme-sources">
+        <summary>公开规格校验口径</summary>
+        <div class="block-body">
+          <p class="block-hint">推荐规则结合标准选型口径、公开 GPU 规格和私有化部署工程经验整理。以下链接仅用于核对 GPU 显存与整机形态，不代表报价。</p>
           <ul class="source-list" id="sourceList"></ul>
-        </article>
+        </div>
+        </details>
       </section>
     </div>
 
+    <!-- ============ FastGPT ============ -->
     <div class="fastgpt-view hidden-view" id="fastgptView">
-      <aside class="panel fast-controls">
-        <h2 class="section-title">FastGPT 选型入口</h2>
-        <p class="hint">输入需要支撑的活跃 Agent 数量。默认每个 Agent 每分钟 2-5 次请求，每次请求触发 3-5 次大模型调用，容量估算简化为 10-20 LLM RPM / Agent。</p>
-
-        <div class="fast-control-grid">
-          <div class="selector-card">
-            <label for="fastAgentInput">活跃 Agent 数量</label>
-            <input id="fastAgentInput" class="number-input" type="number" min="1" step="1" value="5">
-            <p class="hint">起步按 5 个活跃 Agent 估算；Agent 数量翻倍，总 RPM 与大模型 GPU 容量同步翻倍。</p>
+      <aside class="control-rail">
+        <section class="cond-card">
+          <div class="cond-head"><h2>FastGPT 选型入口</h2></div>
+          <p class="cond-hint">输入客户需要支撑的活跃 Agent 数量，右侧生成 Server 节点和推理节点的客户选型方案。</p>
+          <div class="cond-item">
+            <span class="cond-no">1</span>
+            <div class="cond-field tight">
+              <label for="fastAgentInput">活跃 Agent 数量</label>
+              <input id="fastAgentInput" class="number-input" type="number" min="1" step="1" value="5">
+            </div>
           </div>
-        </div>
-
-        <div class="fixed-assumptions" aria-label="默认选型口径">
-          <span class="assumption-pill">默认本地部署</span>
-          <span class="assumption-pill">10-20 LLM RPM / Agent</span>
-          <span class="assumption-pill">Qwen3-Next 80B 起步</span>
-          <span class="assumption-pill">NVIDIA GPU</span>
-          <span class="assumption-pill">Embedding + rerank + OCR</span>
-          <span class="assumption-pill">GPU 随 Agent 翻倍扩容</span>
-        </div>
-
-        <section class="fast-tier-ladder">
-          <div class="fast-section-head" style="padding: 0; border-bottom: 0; background: transparent;">
-            <h3>Agent 档位总览</h3>
-            <span>点击任意档位可回填活跃 Agent 数</span>
+          <p class="cond-hint" style="margin-top:12px">起步按 5 个活跃 Agent 估算；Agent 数量翻倍，总 RPM 与大模型 GPU 容量同步翻倍。</p>
+          <div class="fixed-assumptions" aria-label="默认选型口径">
+            <span class="assumption-pill">默认本地部署</span>
+            <span class="assumption-pill">10-20 LLM RPM / Agent</span>
+            <span class="assumption-pill">Qwen3-Next 80B 起步</span>
+            <span class="assumption-pill">NVIDIA GPU</span>
           </div>
-          <div class="tier-ladder-grid" id="fastTierLadder"></div>
+          <div class="rail-summary" aria-label="当前推荐摘要">
+            <p class="rail-summary-title">当前推荐摘要</p>
+            <div class="rail-metric"><span>推荐档位</span><b id="fastRailTierSummary"></b></div>
+            <div class="rail-metric"><span>推理节点</span><b id="fastRailGpuSummary"></b></div>
+            <div class="rail-metric"><span>预算区间</span><b id="fastRailBudgetSummary"></b></div>
+            <div class="rail-metric"><span>估算吞吐</span><b id="fastRailThroughputSummary"></b></div>
+          </div>
+          <div class="route-note" id="fastRouteNote"></div>
+          <details class="block theme-detail" style="margin-top:14px;box-shadow:none">
+            <summary>全部档位对照（点击任意档位可回填活跃 Agent 数）</summary>
+            <div class="block-body">
+              <div class="tier-ladder-grid" id="fastTierLadder"></div>
+            </div>
+          </details>
         </section>
-
-        <div class="route-note" id="fastRouteNote"></div>
       </aside>
 
-      <section class="fast-main">
-        <article class="fast-hero">
-          <div class="fast-hero-head">
-            <div>
-              <h2 class="fast-title" id="fastTitle"></h2>
-              <p class="fast-subtitle" id="fastSubtitle"></p>
-              <div class="tags" id="fastTags"></div>
-            </div>
-            <div class="fast-cost">
-              <strong id="fastCostLevel"></strong>
-              <span id="fastCostCaption"></span>
-            </div>
+      <section class="result-stack">
+        <article class="hero">
+          <div class="hero-top">
+            <p class="proposal-kicker">客户硬件选型方案</p>
+            <div class="tags" id="fastTags"></div>
+            <h2 class="hero-name" id="fastTitle"></h2>
           </div>
-
-          <div class="fast-body">
-            <div class="fast-metrics">
-              <div class="metric">
-                <div class="label">活跃 Agent</div>
-                <div class="value" id="fastPlatformMetric"></div>
-              </div>
-              <div class="metric">
-                <div class="label">估算 LLM RPM</div>
-                <div class="value" id="fastSmallMetric"></div>
-              </div>
-              <div class="metric">
-                <div class="label">推理节点规格</div>
-                <div class="value" id="fastLlmMetric"></div>
-              </div>
-              <div class="metric">
-                <div class="label">同规格显卡</div>
-                <div class="value" id="fastReadinessMetric"></div>
-              </div>
+          <div class="hero-stats">
+            <div class="stat"><div class="label">活跃 Agent</div><div class="value" id="fastPlatformMetric"></div></div>
+            <div class="stat"><div class="label">估算 LLM RPM</div><div class="value" id="fastSmallMetric"></div></div>
+            <div class="stat"><div class="label">推理节点规格</div><div class="value" id="fastLlmMetric"></div></div>
+            <div class="stat"><div class="label">同规格显卡</div><div class="value" id="fastReadinessMetric"></div></div>
+          </div>
+          <div class="hero-budget">
+            <span class="b-label">参考预算区间</span>
+            <strong id="fastCostLevel"></strong>
+            <span class="b-cap" id="fastCostCaption"></span>
+          </div>
+          <div class="hero-foot">
+            <p class="foot-label">选型说明</p>
+            <p class="selection-impact" id="fastSubtitle"></p>
+          </div>
+          <div class="proposal-summary">
+            <div class="proposal-copy">
+              <p class="foot-label">客户沟通摘要</p>
+              <p class="selection-impact" id="fastClientBrief"></p>
             </div>
-
-            <section class="fast-purchase-section">
-              <div class="fast-section-head">
-                <h3>资源配置</h3>
-                <span id="fastPurchaseHint"></span>
-              </div>
-              <div class="fast-purchase-grid" id="fastPurchaseGrid"></div>
-            </section>
-
-            <section class="fast-note-section">
-              <div class="fast-section-head">
-                <h3>默认口径与交付边界</h3>
-                <span>固定按本地 80B 大模型 + 三类小模型方案</span>
-              </div>
-              <div class="fast-layer-grid" id="fastLayerGrid" style="padding: 14px;"></div>
-              <div class="fast-note-grid">
-                <article class="fast-check-card">
-                  <h3>标准组件</h3>
-                  <div class="fast-components" id="fastComponents"></div>
-                </article>
-                <article class="fast-check-card">
-                  <h3>上线前校验项</h3>
-                  <ul class="fast-check-list" id="fastChecklist"></ul>
-                </article>
-              </div>
-              <article class="fast-check-card" style="margin: 0 14px 14px;">
-                <h3>详细资源拆分</h3>
-                <ul class="resource-list" id="fastResourceList"></ul>
-              </article>
-              <div class="fast-boundary" id="fastBoundary"></div>
-            </section>
+            <div class="next-card">
+              <p class="foot-label">下一步确认</p>
+              <ul class="next-list" id="fastNextSteps"></ul>
+            </div>
           </div>
         </article>
+
+        <details class="block theme-hardware" open>
+        <summary>资源配置</summary>
+        <div class="block-body">
+          <p class="block-hint" id="fastPurchaseHint"></p>
+          <div class="fast-purchase-grid" id="fastPurchaseGrid"></div>
+        </div>
+        </details>
+
+        <details class="block theme-detail">
+        <summary>三层节点说明</summary>
+        <div class="block-body">
+          <p class="block-hint">固定按本地 80B 大模型 + 三类小模型方案</p>
+          <div class="fast-layer-grid" id="fastLayerGrid"></div>
+        </div>
+        </details>
+
+        <details class="block theme-components">
+        <summary>标准组件</summary>
+        <div class="block-body">
+          <div class="fast-components" id="fastComponents"></div>
+        </div>
+        </details>
+
+        <details class="block theme-check">
+        <summary>上线前校验项</summary>
+        <div class="block-body">
+          <ul class="fast-check-list" id="fastChecklist"></ul>
+        </div>
+        </details>
+
+        <details class="block theme-detail">
+        <summary>详细资源拆分</summary>
+        <div class="block-body">
+          <ul class="resource-list" id="fastResourceList"></ul>
+        </div>
+        </details>
+
+        <details class="block theme-boundary">
+        <summary>交付边界</summary>
+        <div class="block-body">
+          <div class="fast-boundary" id="fastBoundary"></div>
+        </div>
+        </details>
       </section>
     </div>
   </main>
@@ -1567,7 +638,7 @@
 
     const productProfiles = {
       CoStrict: {
-        routeNote: "CoStrict 推荐分离部署：CoStrict Server VM 固定按 16C / 32G / 512GB 独立计算，大模型推理部署在 GPU 节点，GPU 节点需包含 X86 服务器底座、CUDA / 驱动、模型缓存、推理框架、网关、队列与监控。",
+        routeNote: "默认按 CoStrict Server 与大模型推理节点分离部署估算；右侧方案可作为客户 sizing 沟通起点。",
         platformServerTitle: "CoStrict Server VM（业务服务，独立准备）",
         platformServer: {
           cpu: "16C CPU",
@@ -1816,7 +887,7 @@
     };
 
     const fastGptDefaultAssumptions = {
-      routeNote: "FastGPT 默认按两类节点规划：①Server 节点按研发提供的低配/中配/高配 x86 资源动态选择，承载 FastGPT、Milvus、MongoDB、PostgreSQL、Redis、MinIO 等平台与数据层服务；②推理节点运行 vLLM/SGLang、模型网关、Qwen3-Next-80B-A3B-Instruct-FP8 以及 Embedding、rerank、OCR 三类小模型。推理节点内所有 GPU 使用同一型号，容量估算按每个活跃 Agent 约 10-20 LLM RPM 简化计算。",
+      routeNote: "默认按 FastGPT Server 节点 + 推理节点两类资源规划；右侧方案可作为客户 Agent sizing 沟通起点。",
       fixedTags: ["两类节点", "Server 节点", "推理节点", "Qwen3-Next 80B", "10-20 RPM / Agent", "Embedding + rerank + OCR", "同规格 NVIDIA GPU"],
       platformVm: "Server 节点按所选档位动态匹配研发 x86 资源口径，覆盖 FastGPT、Milvus、MongoDB、PostgreSQL、Redis、MinIO 和系统基础资源。",
       smallModels: "三类小模型默认与 FastGPT 一起规划：Embedding、rerank、OCR/文档解析。起步按约16核CPU、44GB内存、约24GB显存预留，统一跑在推理节点内。",
@@ -2049,9 +1120,18 @@
       "版本口径：2026-06-02": "Version basis: 2026-06-02",
       "美元成本仅作参考估算": "USD cost estimates are indicative only",
       "CoStrict 选型入口": "CoStrict Sizing Entry",
+      "选择模型和客户规模后，右侧直接生成可用于客户沟通的硬件选型方案。": "Select the model and customer scale to generate a customer-ready hardware sizing plan on the right.",
       "选择编码模型和研发/业务规模后，页面按标准生产容量给出推荐配置。": "Select a coding model and team/business scale to generate a standard production-capacity recommendation.",
       "模型选择": "Model",
       "研发和业务规模": "R&D and Business Scale",
+      "当前推荐摘要": "Current Recommendation",
+      "推荐档位": "Recommended Tier",
+      "核心硬件": "Core Hardware",
+      "预算区间": "Budget Range",
+      "交付判断": "Delivery Judgment",
+      "客户硬件选型方案": "Customer Hardware Sizing Plan",
+      "客户沟通摘要": "Customer Discussion Summary",
+      "下一步确认": "Next Confirmations",
       "总显存": "Total VRAM",
       "适合规模": "Suitable Scale",
       "生产交付判断": "Production Readiness",
@@ -2077,6 +1157,7 @@
       "公开规格校验口径": "Public Specification References",
       "推荐规则结合标准选型口径、公开 GPU 规格和私有化部署工程经验整理。以下链接仅用于核对 GPU 显存与整机形态，不代表报价。": "The rules combine standard sizing assumptions, public GPU specifications, and private-deployment engineering experience. These links are only for checking GPU memory and system form factor, not pricing.",
       "FastGPT 选型入口": "FastGPT Sizing Entry",
+      "输入客户需要支撑的活跃 Agent 数量，右侧生成 Server 节点和推理节点的客户选型方案。": "Enter the active Agent count the customer needs to support; the right side generates a customer sizing plan for Server and inference nodes.",
       "输入需要支撑的活跃 Agent 数量。默认每个 Agent 每分钟 2-5 次请求，每次请求触发 3-5 次大模型调用，容量估算简化为 10-20 LLM RPM / Agent。": "Enter the number of active Agents to support. By default, each Agent sends 2-5 requests per minute, each request triggers 3-5 LLM calls, and sizing is simplified to 10-20 LLM RPM per Agent.",
       "活跃 Agent 数量": "Active Agent Count",
       "起步按 5 个活跃 Agent 估算；Agent 数量翻倍，总 RPM 与大模型 GPU 容量同步翻倍。": "The starting point is 5 active Agents; when Agent count doubles, total RPM and LLM GPU capacity double as well.",
@@ -2086,6 +1167,7 @@
       "活跃 Agent": "Active Agents",
       "估算 LLM RPM": "Estimated LLM RPM",
       "推理节点规格": "Inference Node Spec",
+      "估算吞吐": "Estimated Throughput",
       "同规格显卡": "Same GPU Model",
       "Agent 档位总览": "Agent Tier Overview",
       "点击任意档位可回填活跃 Agent 数": "Click any tier to fill the active Agent count",
@@ -2516,7 +1598,7 @@
 
     const productProfilesEn = {
       CoStrict: {
-        routeNote: "CoStrict recommends separate deployment: the CoStrict Server VM is fixed at 16C / 32G / 512GB as independent compute, while LLM inference runs on GPU nodes. GPU nodes should include the X86 server base, CUDA / drivers, model cache, inference framework, gateway, queues, and monitoring.",
+        routeNote: "Default sizing separates the CoStrict Server from LLM inference nodes. Use the plan on the right as the starting point for customer sizing discussions.",
         platformServerTitle: "CoStrict Server VM (business services, prepared separately)",
         platformServer: {
           cpu: "16C CPU",
@@ -2713,7 +1795,7 @@
     };
 
     const fastGptDefaultAssumptionsEn = {
-      routeNote: "FastGPT is planned with two node types by default: the Server node dynamically maps to the R&D team's entry/standard/production x86 sizing and runs FastGPT, Milvus, MongoDB, PostgreSQL, Redis, MinIO, and platform/data-layer services; inference nodes run vLLM/SGLang, the model gateway, Qwen3-Next-80B-A3B-Instruct-FP8, plus Embedding, rerank, and OCR small models. All GPUs inside an inference node use the same model. Capacity is simplified to roughly 10-20 LLM RPM per active Agent.",
+      routeNote: "Default sizing uses two resource groups: FastGPT Server nodes and inference nodes. Use the plan on the right as the starting point for customer Agent sizing discussions.",
       fixedTags: ["Two node types", "Server node", "Inference node", "Qwen3-Next 80B", "10-20 RPM / Agent", "Embedding + rerank + OCR", "Same-model NVIDIA GPUs"],
       platformVm: "The Server node dynamically follows the selected R&D x86 sizing tier and covers FastGPT, Milvus, MongoDB, PostgreSQL, Redis, MinIO, and system overhead.",
       smallModels: "The three small models are planned together with FastGPT by default: Embedding, rerank, and OCR/document parsing. Reserve roughly 16-core CPU, 44GB memory, and 24GB VRAM at the starting point, running inside the inference node."
@@ -2950,8 +2032,8 @@
     function localizeFormValues() {
       const costInput = document.getElementById("costInput");
       if (!costInput) return;
-      if (!costInput.dataset.zhValue) costInput.dataset.zhValue = costInput.value;
-      costInput.value = state.language === "zh" ? costInput.dataset.zhValue : translateText(costInput.dataset.zhValue);
+      if (!costInput.dataset.zhValue) costInput.dataset.zhValue = costInput.textContent;
+      costInput.textContent = state.language === "zh" ? costInput.dataset.zhValue : translateText(costInput.dataset.zhValue);
     }
 
     function applyLanguage() {
@@ -3117,6 +2199,10 @@
         .replace(/"/g, "&quot;");
     }
 
+    function renderPlainList(items) {
+      return items.map(item => `<li>${escapeHtml(item)}</li>`).join("");
+    }
+
     function listItem(label, value) {
       const separator = state.language === "en" ? ": " : "：";
       return `<li><b>${escapeHtml(label)}${separator}</b>${escapeHtml(value)}</li>`;
@@ -3215,6 +2301,31 @@
       parts.push("默认按平均 60K tokens / 活跃请求测算，200K 峰值任务通过模型网关、队列、限流和容量看板治理。");
 
       return parts.join(" ");
+    }
+
+    function buildCoStrictClientBrief(rule) {
+      const scale = optionLabel(scaleOptions, state.scale);
+      if (state.language === "en") {
+        return `For a customer profile of ${scale}, recommend ${rule.tierName}. The customer-facing plan is to prepare a separate CoStrict Server VM at 16C / 32GB / 512GB and an LLM inference node of ${rule.hardware} Use separate deployment for business services and model inference. Reference budget: ${rule.estimatedCostRange}.`;
+      }
+      return `面向「${scale}」客户，建议采用 ${rule.tierName}。客户侧硬件方案为：CoStrict Server VM 独立准备 16C / 32GB / 512GB，大模型推理节点按 ${rule.hardware} 业务服务与模型推理分离部署。参考预算：${rule.estimatedCostRange}。`;
+    }
+
+    function buildCoStrictNextSteps(rule) {
+      if (state.language === "en") {
+        return [
+          "Confirm the customer's target user scale, peak concurrency, and business hours.",
+          "Confirm whether 200K long context is a default capability or an exceptional task type.",
+          "Use supplier quotes to validate GPU server form factor, delivery region, warranty, power, and cooling.",
+          "Run load tests with real code repositories and Agent workflows before committing SLA."
+        ];
+      }
+      return [
+        "确认客户目标用户规模、峰值并发和主要业务时段。",
+        "确认 200K 长上下文是默认能力还是专项任务能力。",
+        "用供应商报价核对 GPU 整机形态、交付区域、质保、供电和散热。",
+        "上线前使用真实代码仓库和 Agent 工作流做压测，再承诺 SLA。"
+      ];
     }
 
     function toPositiveNumber(value) {
@@ -3395,8 +2506,7 @@
         { text: "FastGPT", cls: "" },
         { text: tier.id, cls: selectedIndex >= 4 ? "strategy" : "production" },
         { text: buildFastAgentSummary(activeAgents), cls: "" },
-        { text: rpm.label, cls: "strategy" },
-        ...assumptions.fixedTags.map(text => ({ text, cls: "" }))
+        { text: rpm.label, cls: "strategy" }
       ];
 
       const layers = state.language === "en"
@@ -3513,6 +2623,24 @@
             tier.risk
           ].join(" ");
 
+      const clientBrief = state.language === "en"
+        ? `For ${buildFastAgentSummary(activeAgents)}, recommend ${tier.tierName}. The customer-facing plan includes a FastGPT Server node sized as ${serverSpec.spec}, plus ${tier.inferenceNode}. The inference node runs Qwen3-Next 80B together with Embedding, rerank, and OCR small models. Reference budget: ${tier.budget}.`
+        : `面向 ${buildFastAgentSummary(activeAgents)} 的客户，建议采用 ${tier.tierName}。客户侧硬件方案包括：FastGPT Server 节点按 ${serverSpec.spec} 准备，推理节点采用 ${tier.inferenceNode}，并在推理节点内承载 Qwen3-Next 80B 以及 Embedding、rerank、OCR 小模型。参考预算：${tier.budget}。`;
+
+      const nextSteps = state.language === "en"
+        ? [
+            "Confirm active Agent count, peak concurrency, and business hours.",
+            "Confirm document volume, vector scale, OCR ratio, and batch import windows.",
+            "Confirm whether all Agents use local LLM inference or some traffic can call external models.",
+            "Run load tests with real Agent workflows before finalizing the delivery specification."
+          ]
+        : [
+            "确认活跃 Agent 数量、峰值并发和主要业务时段。",
+            "确认知识库文档量、向量规模、OCR 比例和批量导入窗口。",
+            "确认所有 Agent 是否都走本地大模型推理，还是部分流量可调用外部模型。",
+            "上线前使用真实 Agent 工作流做压测，再固化最终交付规格。"
+          ];
+
       return {
         title: state.language === "en" ? `${tier.tierName}: FastGPT Agent Hardware Plan` : `${tier.tierName}：FastGPT Agent 硬件方案`,
         subtitle: state.language === "en"
@@ -3528,6 +2656,8 @@
         purchaseHint: state.language === "en" ? `Current tier: ${tier.id}; includes ${purchaseCards.length} resource types` : `当前命中 ${tier.id}；包含 ${purchaseCards.length} 类资源`,
         purchaseCards,
         tags,
+        clientBrief,
+        nextSteps,
         layers,
         components: getFastGptComponents(),
         resourceList,
@@ -3597,6 +2727,12 @@
       document.getElementById("fastReadinessMetric").textContent = rec.readiness;
       document.getElementById("fastTags").innerHTML = rec.tags.map(tag => `<span class="tag ${tag.cls}">${escapeHtml(tag.text)}</span>`).join("");
       document.getElementById("fastPurchaseHint").textContent = rec.purchaseHint;
+      document.getElementById("fastClientBrief").textContent = rec.clientBrief;
+      document.getElementById("fastNextSteps").innerHTML = renderPlainList(rec.nextSteps);
+      document.getElementById("fastRailTierSummary").textContent = rec.title.replace(/：FastGPT Agent 硬件方案|: FastGPT Agent Hardware Plan/g, "");
+      document.getElementById("fastRailGpuSummary").textContent = rec.llmMetric;
+      document.getElementById("fastRailBudgetSummary").textContent = rec.costLevel;
+      document.getElementById("fastRailThroughputSummary").textContent = rec.smallMetric;
       renderFastTierLadder(rec.selectedIndex);
       document.getElementById("fastPurchaseGrid").innerHTML = rec.purchaseCards.map(card => `
         <article class="purchase-card ${escapeHtml(card.kind)}">
@@ -3644,11 +2780,17 @@
       document.getElementById("readinessSummary").textContent = rule.productionReadiness;
       document.getElementById("contextSummary").textContent = getContextSizing(rule);
       document.getElementById("selectionImpact").textContent = buildSelectionImpact(rule);
+      document.getElementById("costrictClientBrief").textContent = buildCoStrictClientBrief(rule);
+      document.getElementById("costrictNextSteps").innerHTML = renderPlainList(buildCoStrictNextSteps(rule));
+      document.getElementById("railTierSummary").textContent = rule.tierName;
+      document.getElementById("railGpuSummary").textContent = state.language === "en" ? `${rule.gpu}; ${rule.totalVram}` : `${rule.gpu}；${rule.totalVram}`;
+      document.getElementById("railBudgetSummary").textContent = rule.estimatedCostRange;
+      document.getElementById("railReadinessSummary").textContent = rule.productionReadiness;
       renderHardwareResources(rule, profile);
       document.getElementById("deployment").textContent = rule.deployment;
       const costInput = document.getElementById("costInput");
       costInput.dataset.zhValue = rule.estimatedCostRange;
-      costInput.value = rule.estimatedCostRange;
+      costInput.textContent = rule.estimatedCostRange;
       document.getElementById("reason").textContent = rule.recommendationReason;
       document.getElementById("expectedEffect").textContent = rule.expectedEffect;
       document.getElementById("riskNotice").textContent = rule.riskNotice;
@@ -3701,7 +2843,11 @@
     document.querySelectorAll("[data-product-tab]").forEach(button => {
       button.addEventListener("click", () => {
         state.product = button.dataset.productTab;
-        document.querySelectorAll("[data-product-tab]").forEach(item => item.classList.toggle("active", item === button));
+        document.querySelectorAll("[data-product-tab]").forEach(item => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
         renderProductView();
         applyLanguage();
       });
